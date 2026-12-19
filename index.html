@@ -22,37 +22,39 @@ body.locked{overflow:hidden}
 .btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:none}
 .btn.small{padding:9px 16px;min-height:42px;font-size:.98rem}
 /* Tela inicial: mesma proporção do card do BioQuest, identidade Neo.
-   TRAVADA em uma tela só: altura exata da área visível (svh, já sem as
-   barras do app), sem rolagem e sem sobreposição. Letra, bonequinha e
-   respiros encolhem com a altura da tela (dvh); os botões ficam no
-   tamanho do BioQuest. */
+   O card NÃO estica para preencher telas mais altas (ex.: navegador sem
+   as barras do app): altura máxima, conteúdo agrupado com respiro fixo
+   e centrado na vertical — sem vãos entre título, slogan, texto e
+   botões. Letras, bonequinha e botões têm teto no tamanho aprovado no
+   app e só encolhem (dvh) em telas mais baixas. */
 #homeScreen.on{display:flex;height:100dvh;height:100svh;max-height:100svh;overflow:hidden}
 body:has(#homeScreen.on){overflow:hidden}
-.neo-wrap{max-width:720px;width:100%;flex:1;min-height:0;display:flex;padding-top:6px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.neo-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(3px,.8dvh,10px);position:relative;overflow:hidden;border-radius:34px;color:#fff;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:clamp(14px,2.2dvh,24px) clamp(20px,5.5vw,42px) clamp(11px,1.9dvh,20px);background:radial-gradient(420px 300px at 108% 104%,rgba(255,158,196,.55) 0%,rgba(255,158,196,0) 62%),radial-gradient(380px 280px at -12% -6%,rgba(143,227,255,.4) 0%,rgba(143,227,255,0) 60%),linear-gradient(165deg,#0a3a5c 0%,#0d6472 48%,#11939b 82%,#3aa7a0 100%);box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.neo-wrap{max-width:720px;width:100%;flex:1;min-height:0;display:flex;align-items:center;padding-top:6px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.neo-card{flex:1;min-height:0;max-height:min(100%,720px);display:flex;flex-direction:column;justify-content:flex-start;gap:10px;position:relative;overflow:hidden;border-radius:34px;color:#fff;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:clamp(14px,2.2dvh,18px) clamp(20px,5.5vw,42px) clamp(11px,1.9dvh,16px);background:radial-gradient(420px 300px at 108% 104%,rgba(255,158,196,.55) 0%,rgba(255,158,196,0) 62%),radial-gradient(380px 280px at -12% -6%,rgba(143,227,255,.4) 0%,rgba(143,227,255,0) 60%),linear-gradient(165deg,#0a3a5c 0%,#0d6472 48%,#11939b 82%,#3aa7a0 100%);box-shadow:0 22px 50px rgba(0,0,0,.45)}
 .neo-card::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:34px solid rgba(255,255,255,.13);top:-150px;right:-110px;pointer-events:none}
 .neo-card::after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.06) 62%);bottom:-110px;left:-70px;pointer-events:none}
 .neo-card>*{position:relative;z-index:1;flex:none}
 .neo-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(190,240,255,.25) 55%,rgba(190,240,255,.08));border:2px solid rgba(255,255,255,.45);pointer-events:none;z-index:0}
 .neo-head{display:flex;align-items:center;gap:12px}
 .neo-head-text{flex:1;min-width:0}
-.neo-kicker{font-weight:900;letter-spacing:.1em;font-size:clamp(.8rem,min(3.6vw,1.95dvh),1rem);white-space:nowrap;color:#aee9ff;text-transform:uppercase;margin:0}
-.neo-card h1{font-size:clamp(2.1rem,min(10.8vw,5.4dvh),3.4rem);white-space:nowrap;margin:.04em 0 0;line-height:1.02;font-weight:900;text-shadow:0 4px 22px rgba(4,40,60,.45)}
+.neo-kicker{font-weight:900;letter-spacing:.1em;font-size:clamp(.8rem,min(3.6vw,1.95dvh,14px),1rem);white-space:nowrap;color:#aee9ff;text-transform:uppercase;margin:0}
+.neo-card h1{font-size:clamp(2.1rem,min(10.8vw,5.4dvh,40px),3.4rem);white-space:nowrap;margin:.04em 0 0;line-height:1.02;font-weight:900;text-shadow:0 4px 22px rgba(4,40,60,.45)}
 .neo-card h1 .neo{color:#8fe3ff}.neo-card h1 .quest{color:#ffb3cd}
-.neo-girl{flex:none;width:clamp(56px,8.4dvh,84px);height:clamp(72px,10.6dvh,108px);border-radius:36% 36% 42% 42%/40% 40% 44% 44%;background:radial-gradient(circle at 50% 32%,#ffffff 0%,#e8f8fb 58%,#cdeef5 100%);border:3px solid rgba(255,255,255,.7);box-shadow:inset 0 -10px 22px rgba(17,147,155,.25),0 10px 24px rgba(4,40,60,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+.neo-girl{flex:none;width:clamp(56px,8.4dvh,64px);height:clamp(72px,10.6dvh,82px);border-radius:36% 36% 42% 42%/40% 40% 44% 44%;background:radial-gradient(circle at 50% 32%,#ffffff 0%,#e8f8fb 58%,#cdeef5 100%);border:3px solid rgba(255,255,255,.7);box-shadow:inset 0 -10px 22px rgba(17,147,155,.25),0 10px 24px rgba(4,40,60,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
 .neo-girl svg{display:block;height:100%;width:auto;max-width:100%}
-.neo-sub{font-size:clamp(1.02rem,min(5vw,2.5dvh),1.4rem);font-weight:900;margin:0;color:#ffe3ef;line-height:1.18}
-.neo-impact{font-size:clamp(.95rem,min(4.4vw,2.22dvh),1.18rem);font-weight:800;line-height:1.32;margin:0;color:#fff}
-.neo-story{font-size:clamp(.9rem,min(4.05vw,2.02dvh),1.08rem);font-weight:600;line-height:1.42;margin:0;color:#eaf8fb}
+.neo-sub{font-size:clamp(1.02rem,min(5vw,2.5dvh,18px),1.4rem);font-weight:900;margin:0;color:#ffe3ef;line-height:1.18}
+.neo-impact{font-size:clamp(.95rem,min(4.4vw,2.22dvh,16px),1.18rem);font-weight:800;line-height:1.32;margin:0;color:#fff}
+.neo-story{font-size:clamp(.9rem,min(4.05vw,2.02dvh,15px),1.08rem);font-weight:600;line-height:1.42;margin:0;color:#eaf8fb}
 .neo-story b{color:#fff;font-weight:900}
-.neo-actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2dvh,12px)}
-.neo-actions .btn{font-family:inherit;min-height:clamp(54px,7.8dvh,62px);padding:9px 8px;font-size:clamp(1.02rem,min(4.6vw,2.45dvh),1.18rem);line-height:1.18;background:linear-gradient(160deg,#ff85ba,#f2529e);box-shadow:0 8px 20px rgba(160,20,90,.35)}
+.neo-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.neo-actions .btn{font-family:inherit;min-height:clamp(54px,7.8dvh,56px);padding:9px 8px;font-size:clamp(1.02rem,min(4.6vw,2.45dvh,18px),1.18rem);line-height:1.18;background:linear-gradient(160deg,#ff85ba,#f2529e);box-shadow:0 8px 20px rgba(160,20,90,.35)}
 .neo-actions .btn:hover{background:linear-gradient(160deg,#ff6fae,#e91e7f)}
-.neo-actions #playBtn{grid-column:1/-1;min-height:clamp(62px,9dvh,70px);font-size:clamp(1.24rem,min(5.8vw,3.15dvh),1.45rem);background:#fff;color:#0a5a6e;box-shadow:0 10px 24px rgba(4,40,60,.3)}
+.neo-actions #playBtn{grid-column:1/-1;min-height:clamp(62px,9dvh,64px);font-size:clamp(1.24rem,min(5.8vw,3.15dvh,23px),1.45rem);background:#fff;color:#0a5a6e;box-shadow:0 10px 24px rgba(4,40,60,.3)}
 .neo-actions #playBtn:hover{background:#eaf8fb}
-.neo-stats{color:#d8f4f8;font-weight:800;text-align:center;font-size:clamp(.86rem,2.1dvh,.98rem);line-height:1.32;margin:0;visibility:hidden;user-select:none}
+/* Linha de progresso removida da Home: fora do layout, sem deixar vão */
+.neo-stats{display:none}
 @media(min-width:641px){
- .neo-card{padding:clamp(22px,4dvh,42px) 42px clamp(18px,3.2dvh,32px);gap:clamp(6px,1.4dvh,16px)}
+ .neo-card{max-height:min(100%,860px);padding:clamp(22px,4dvh,34px) 42px clamp(18px,3.2dvh,26px);gap:14px}
  .neo-card h1{font-size:clamp(3rem,7dvh,4.6rem)}
  .neo-girl{width:clamp(84px,13dvh,108px);height:clamp(108px,16.5dvh,138px)}
  .neo-sub{font-size:clamp(1.3rem,3.4dvh,1.75rem)}
