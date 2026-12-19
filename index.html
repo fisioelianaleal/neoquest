@@ -1,0 +1,2523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<title>NeoQuest – Missão Neonatal</title>
+<style>
+:root{--pink:#e91e7f;--pink-dark:#b80f5f;--ink:#2b1030;--plum:#4a0e2e;--bg:#1d0b33;--card:#fff7fb;--line:#f3c6dd;--gold:#ffc21c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(1100px 600px at 50% -10%,#175d7d 0%,#07293f 62%);color:var(--ink);min-height:100dvh;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+body.locked{overflow:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.screen{display:none}.screen.on{display:block}
+.btn{border:0;border-radius:999px;padding:14px 24px;font-size:1.08rem;font-weight:900;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(233,30,127,.35);min-height:52px;font-family:inherit}
+.btn:hover{background:var(--pink-dark)}
+.btn.light{background:#fff;color:#8a1450;box-shadow:none}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:none}
+.btn.small{padding:9px 16px;min-height:42px;font-size:.98rem}
+/* Tela inicial: mesma proporção do card do BioQuest, identidade Neo.
+   TRAVADA em uma tela só: altura exata da área visível (svh, já sem as
+   barras do app), sem rolagem e sem sobreposição. Letra, bonequinha e
+   respiros encolhem com a altura da tela (dvh); os botões ficam no
+   tamanho do BioQuest. */
+#homeScreen.on{display:flex;height:100dvh;height:100svh;max-height:100svh;overflow:hidden}
+body:has(#homeScreen.on){overflow:hidden}
+.neo-wrap{max-width:720px;width:100%;flex:1;min-height:0;display:flex;padding-top:6px;padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.neo-card{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(3px,.8dvh,10px);position:relative;overflow:hidden;border-radius:34px;color:#fff;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:clamp(14px,2.2dvh,24px) clamp(20px,5.5vw,42px) clamp(11px,1.9dvh,20px);background:radial-gradient(420px 300px at 108% 104%,rgba(255,158,196,.55) 0%,rgba(255,158,196,0) 62%),radial-gradient(380px 280px at -12% -6%,rgba(143,227,255,.4) 0%,rgba(143,227,255,0) 60%),linear-gradient(165deg,#0a3a5c 0%,#0d6472 48%,#11939b 82%,#3aa7a0 100%);box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.neo-card::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;border:34px solid rgba(255,255,255,.13);top:-150px;right:-110px;pointer-events:none}
+.neo-card::after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(255,255,255,.06) 62%);bottom:-110px;left:-70px;pointer-events:none}
+.neo-card>*{position:relative;z-index:1;flex:none}
+.neo-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(190,240,255,.25) 55%,rgba(190,240,255,.08));border:2px solid rgba(255,255,255,.45);pointer-events:none;z-index:0}
+.neo-head{display:flex;align-items:center;gap:12px}
+.neo-head-text{flex:1;min-width:0}
+.neo-kicker{font-weight:900;letter-spacing:.1em;font-size:clamp(.8rem,min(3.6vw,1.95dvh),1rem);white-space:nowrap;color:#aee9ff;text-transform:uppercase;margin:0}
+.neo-card h1{font-size:clamp(2.1rem,min(10.8vw,5.4dvh),3.4rem);white-space:nowrap;margin:.04em 0 0;line-height:1.02;font-weight:900;text-shadow:0 4px 22px rgba(4,40,60,.45)}
+.neo-card h1 .neo{color:#8fe3ff}.neo-card h1 .quest{color:#ffb3cd}
+.neo-girl{flex:none;width:clamp(56px,8.4dvh,84px);height:clamp(72px,10.6dvh,108px);border-radius:36% 36% 42% 42%/40% 40% 44% 44%;background:radial-gradient(circle at 50% 32%,#ffffff 0%,#e8f8fb 58%,#cdeef5 100%);border:3px solid rgba(255,255,255,.7);box-shadow:inset 0 -10px 22px rgba(17,147,155,.25),0 10px 24px rgba(4,40,60,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+.neo-girl svg{display:block;height:100%;width:auto;max-width:100%}
+.neo-sub{font-size:clamp(1.02rem,min(5vw,2.5dvh),1.4rem);font-weight:900;margin:0;color:#ffe3ef;line-height:1.18}
+.neo-impact{font-size:clamp(.95rem,min(4.4vw,2.22dvh),1.18rem);font-weight:800;line-height:1.32;margin:0;color:#fff}
+.neo-story{font-size:clamp(.9rem,min(4.05vw,2.02dvh),1.08rem);font-weight:600;line-height:1.42;margin:0;color:#eaf8fb}
+.neo-story b{color:#fff;font-weight:900}
+.neo-actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2dvh,12px)}
+.neo-actions .btn{font-family:inherit;min-height:clamp(54px,7.8dvh,62px);padding:9px 8px;font-size:clamp(1.02rem,min(4.6vw,2.45dvh),1.18rem);line-height:1.18;background:linear-gradient(160deg,#ff85ba,#f2529e);box-shadow:0 8px 20px rgba(160,20,90,.35)}
+.neo-actions .btn:hover{background:linear-gradient(160deg,#ff6fae,#e91e7f)}
+.neo-actions #playBtn{grid-column:1/-1;min-height:clamp(62px,9dvh,70px);font-size:clamp(1.24rem,min(5.8vw,3.15dvh),1.45rem);background:#fff;color:#0a5a6e;box-shadow:0 10px 24px rgba(4,40,60,.3)}
+.neo-actions #playBtn:hover{background:#eaf8fb}
+.neo-stats{color:#d8f4f8;font-weight:800;text-align:center;font-size:clamp(.86rem,2.1dvh,.98rem);line-height:1.32;margin:0;visibility:hidden;user-select:none}
+@media(min-width:641px){
+ .neo-card{padding:clamp(22px,4dvh,42px) 42px clamp(18px,3.2dvh,32px);gap:clamp(6px,1.4dvh,16px)}
+ .neo-card h1{font-size:clamp(3rem,7dvh,4.6rem)}
+ .neo-girl{width:clamp(84px,13dvh,108px);height:clamp(108px,16.5dvh,138px)}
+ .neo-sub{font-size:clamp(1.3rem,3.4dvh,1.75rem)}
+ .neo-impact{font-size:clamp(1.1rem,2.9dvh,1.45rem)}
+ .neo-story{font-size:clamp(1rem,2.65dvh,1.32rem);line-height:1.52}
+ .neo-actions .btn{min-height:clamp(58px,8.6dvh,66px);font-size:clamp(1.1rem,2.7dvh,1.28rem)}
+ .neo-actions #playBtn{min-height:clamp(66px,10dvh,76px);font-size:clamp(1.35rem,3.5dvh,1.6rem)}
+}
+.hero-art{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px auto 2px;max-width:640px}
+.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:16px auto 8px}
+.hero-actions .btn{min-height:60px}
+h2.screen-title{color:#fff;font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .5em;text-align:center}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+/* Mapa contínuo, igual ao BioQuest: uma caixa colorida embaixo da outra,
+   ocupando a largura toda — nunca duas em duas */
+.map-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.phase{border-radius:22px;padding:18px 20px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45);position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.phase .num{font-weight:900;opacity:.85;font-size:.9rem;letter-spacing:.08em}
+.phase h3{margin:.15em 0 .2em;font-size:1.35rem;line-height:1.15}
+.phase p{margin:.15em 0 .6em;font-weight:700;opacity:.95}
+.phase .villain{font-weight:900;background:rgba(0,0,0,.25);display:inline-block;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.phase .bossbadge{background:var(--gold);color:#5a3a00;font-weight:900;display:inline-block;padding:5px 12px;border-radius:999px;margin:0 0 10px 6px}
+.phase .stars{font-size:1.3rem;letter-spacing:.15em;margin-bottom:10px}
+.phase .btn{width:100%;background:#fff;color:var(--plum);box-shadow:none}
+.panel{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.controls-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:1.08rem;font-weight:700;line-height:1.45;color:var(--plum)}
+.controls-list b{color:var(--pink-dark)}
+.lib-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:#fff;color:var(--plum);border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;min-height:44px;font-family:inherit;font-size:.98rem}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.lib-list{display:grid;gap:10px}
+.lib-item{background:#fff;border:2px solid #f7dce9;border-radius:16px;padding:13px 16px}
+.lib-item b{color:var(--pink-dark);font-size:1.08rem}
+.lib-item span{display:block;margin-top:3px;font-weight:600;color:#43203a;line-height:1.45}
+/* Biblioteca no padrão rico do BioQuest: painel ameixa escuro, card por fase */
+.lib-panel{background:linear-gradient(170deg,#3a1540,#2a0f30 55%);border:2px solid rgba(255,138,192,.35);border-radius:28px;padding:clamp(18px,4vw,34px);box-shadow:0 18px 44px rgba(0,0,0,.45);color:#fff}
+.lib-kicker{font-weight:900;letter-spacing:.14em;font-size:.95rem;color:#ff8fc0;text-transform:uppercase;margin:0}
+.lib-panel h3.lib-main{font-size:clamp(1.9rem,6vw,2.7rem);margin:.12em 0 .35em;line-height:1.08;color:#fff}
+.lib-intro{font-size:clamp(1.12rem,3.6vw,1.35rem);font-weight:800;line-height:1.55;color:#fff;margin:0 0 18px}
+.lib-intro .hl{color:#ffd3e8}
+.lib-panel .lib-chips{margin-bottom:20px}
+.lib-panel .chip{background:rgba(255,255,255,.08);border-color:rgba(255,178,214,.5);color:#ffe9f4;padding:9px 12px;font-size:.95rem}
+.lib-panel .chip:hover,.lib-panel .chip:focus-visible{background:var(--pink);border-color:var(--pink);color:#fff}
+.lib-cards{display:grid;gap:18px}
+.lib-card{border:2px solid rgba(255,178,214,.38);border-radius:22px;padding:clamp(16px,3.5vw,26px);background:rgba(255,255,255,.035);scroll-margin-top:14px}
+.lib-card h4{margin:0 0 .3em;font-size:clamp(1.35rem,4.6vw,1.7rem);line-height:1.2;color:#fff}
+.lib-theme{margin:0 0 .55em;font-weight:800;color:#ffc7de;font-size:1.08rem;line-height:1.4}
+.lib-villain{margin:0 0 6px;font-weight:900;color:#fff;font-size:clamp(1.08rem,3.8vw,1.28rem);line-height:1.45}
+.lib-villain .dot{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;vertical-align:-.16em;margin:0 .18em;box-shadow:inset -3px -4px 7px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.35)}
+.lib-boss{display:inline-block;background:var(--gold);color:#5a3a00;font-weight:900;border-radius:999px;padding:4px 13px;margin:4px 0 2px;font-size:.98rem}
+.lib-sec{margin:16px 0 6px;font-size:1.12rem;font-weight:900;color:#ff8fc0;line-height:1.3}
+.lib-card ul{margin:0;padding-left:1.25em;display:grid;gap:9px}
+.lib-card li{font-size:clamp(1.08rem,3.7vw,1.24rem);font-weight:600;line-height:1.55;color:#f6dce9}
+.lib-card li b{color:#fff;font-weight:900}
+.lib-card li .warn{color:#ffb3b3;font-weight:900}
+.lib-refs{margin-top:22px;border-top:2px solid rgba(255,178,214,.38);padding-top:18px;scroll-margin-top:14px}
+.lib-refs h4{margin:0 0 .5em;font-size:clamp(1.4rem,4.6vw,1.8rem);color:#fff}
+.lib-refs ol{margin:0;padding-left:1.4em;display:grid;gap:11px}
+.lib-refs li{font-size:clamp(1.02rem,3.5vw,1.18rem);font-weight:600;line-height:1.55;color:#f6dce9}
+.lib-refs li b{color:#fff}
+.lib-note{margin:16px 0 0;font-size:1.05rem;font-weight:700;line-height:1.55;color:#e9c9dc}
+#gameScreen{padding:0}
+.game-shell{max-width:1120px;margin:0 auto;padding:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;height:100dvh}
+.hud{display:flex;flex-direction:column;gap:8px;color:#fff;font-weight:900}
+.hud-top{display:flex;align-items:center;gap:12px}
+.hud-back{flex:none;background:rgba(255,255,255,.18);color:#fff;border:3px solid rgba(255,255,255,.55);border-radius:999px;padding:11px 24px;font-weight:900;cursor:pointer;min-height:54px;font-family:inherit;font-size:1.2rem;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.hud-back:active{background:var(--pink)}
+.hud .phase-name{font-size:clamp(1.15rem,4.6vw,1.55rem);line-height:1.15;flex:1;min-width:0}
+.hud-stats{display:flex;gap:8px;flex-wrap:wrap}
+.hud .stat{background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 17px;font-size:1.15rem;line-height:1.1;white-space:nowrap}
+.hud .stat.hearts{font-size:1.25rem;letter-spacing:.14em;padding-right:13px}
+.bossbar{display:none;flex-wrap:wrap;align-items:center;gap:4px 10px;color:#fff;font-weight:900;margin-top:6px}
+.bossbar.on{display:flex}
+.bossbar span{flex:1 1 100%;font-size:1.05rem;line-height:1.15}
+.bossbar .track{flex:1 1 100%;height:16px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.5)}
+.bossbar .fill{height:100%;width:100%;background:linear-gradient(90deg,#ff3860,#ffc21c);transition:width .5s}
+.canvas-box{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0}
+canvas#game{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:22px;background:#87ceeb;touch-action:none;box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.touch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.touch .arrows{display:flex;gap:14px}
+.tbtn{width:86px;height:86px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-size:2rem;font-weight:900;cursor:pointer;touch-action:none;font-family:inherit}
+.tbtn:active,.tbtn.pressed{background:var(--pink)}
+.tbtn.jump{width:172px;height:88px;border-radius:999px;background:var(--pink);font-size:1.35rem;letter-spacing:.04em;box-shadow:0 10px 24px rgba(233,30,127,.45)}
+.power-toast{position:fixed;left:50%;top:212px;transform:translateX(-50%) translateY(-16px);width:max-content;max-width:min(92vw,580px);background:rgba(43,16,48,.93);color:#fff;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:1.08rem;line-height:1.32;padding:12px 18px;border-radius:24px;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:40;text-align:center}
+.power-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(20,4,36,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}
+.modal-card{background:#fff;border-radius:26px;max-width:720px;width:100%;max-height:94dvh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+/* Pergunta no padrão BioQuest: letra um pouco menor e Continuar fixo no rodapé do cartão */
+#quizModal{padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.quiz-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:100%}
+.quiz-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 8px;min-height:0}
+.quiz-actions{flex:none;padding:10px 18px 16px;background:#fff;box-shadow:0 -8px 18px rgba(43,16,48,.08)}
+.quiz-tag{display:inline-block;background:#ffe3f0;color:#8a1450;font-weight:900;border-radius:999px;padding:5px 12px;font-size:.9rem}
+.quiz-q{font-size:clamp(1.18rem,4vw,1.5rem);font-weight:900;color:#2b1030;line-height:1.25;margin:10px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:#fff7fb;border:3px solid var(--line);border-radius:16px;padding:12px 15px;font-size:clamp(1rem,3.4vw,1.14rem);font-weight:800;color:#3a1230;cursor:pointer;margin-bottom:9px;min-height:50px;font-family:inherit;line-height:1.3}
+.opt:hover{border-color:var(--pink)}
+.opt.right{background:#e2f9e5;border-color:#2ea84f;color:#0d4d22}
+.opt.wrong{background:#ffe1e1;border-color:#e03434;color:#6d0d0d}
+.opt:disabled{cursor:default;opacity:.92}
+.explain{display:none;background:#f3eaff;border-radius:16px;padding:12px 15px;font-size:1.02rem;font-weight:700;color:#34104f;line-height:1.42;margin:2px 0 10px}
+.explain.on{display:block}
+.explain b{font-size:1.08rem}
+.modal-actions{display:flex;gap:11px;flex-wrap:wrap}
+.modal-actions .btn{flex:1}
+.result{text-align:center}
+/* Resultado (vitória e "quase lá"): cartão na altura útil, revisão rolando dentro
+   e botões fixos no rodapé, acima da barra inferior do app — sem corte */
+#resultModal{padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.result-card{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:100%}
+.result-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 6px;min-height:0}
+.result-actions{flex:none;padding:10px 18px 16px;background:#fff;box-shadow:0 -8px 18px rgba(43,16,48,.08)}
+.result-actions .btn{flex:1 1 140px;padding:14px 12px}
+.result .big-stars{font-size:clamp(1.9rem,6dvh,2.6rem);letter-spacing:.12em;margin:4px 0}
+.result h3{font-size:clamp(1.35rem,4.4vw,1.8rem);margin:.2em 0;color:var(--plum)}
+.result .nums{font-size:1.1rem;font-weight:900;color:#5b2a4d;line-height:1.55;margin:.4em 0}
+.review-list{text-align:left;display:grid;gap:10px;margin:14px 0}
+.review-item{background:#fff7fb;border:2px solid #f7dce9;border-radius:16px;padding:13px 16px;font-size:1.12rem;font-weight:700;color:#43203a;line-height:1.5}
+.review-item b{color:var(--pink-dark)}
+.final{text-align:center;color:#fff;padding:26px 10px}
+.final .trophy{font-size:6rem;line-height:1;filter:drop-shadow(0 14px 30px rgba(255,194,28,.5))}
+.final h2{font-size:clamp(1.7rem,6vw,2.9rem);line-height:1.2;margin:.4em 0}
+.final .gold{color:var(--gold)}
+.final p{font-size:clamp(1.1rem,3.6vw,1.4rem);font-weight:800;color:#ffe9f4;line-height:1.55}
+.final .phrase{font-size:clamp(1.4rem,5vw,2.1rem);color:#7fe7ff;font-weight:900}
+.final-scene{position:relative;max-width:640px;margin:14px auto 4px;border-radius:28px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);border:3px solid rgba(255,209,102,.55)}
+.final-scene svg.scene{display:block;width:100%;height:auto}
+.final-hero{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.final-hero svg{display:block;height:min(40vw,158px);width:auto}
+@media(max-width:640px){
+ .tbtn{width:78px;height:78px}.tbtn.jump{width:min(42vw,172px);height:82px}
+ .hero-actions .btn{padding:12px 10px;font-size:1.04rem;line-height:1.2}
+ .hero-actions #playBtn{font-size:1.28rem}
+ .hud{gap:7px}.hud .stat{padding:8px 13px;font-size:1.05rem}.hud .stat.hearts{font-size:1.15rem}.hud-back{padding:9px 19px;font-size:1.12rem;min-height:50px}
+ .map-grid{grid-template-columns:1fr;gap:12px}
+ .phase{padding:16px}.phase h3{font-size:1.35rem}.phase p{font-size:1.05rem}
+}
+@media(max-width:400px){.tbtn{width:70px;height:70px}.tbtn.jump{height:74px}.map-grid{grid-template-columns:1fr}}
+/* Celular mais baixo (ou com a barra do app): encolhe respiros e letras da
+   Home para o card inteiro caber numa tela só, sem cortar o rodapé */
+@media(max-width:640px) and (max-height:820px){
+ .neo-wrap{padding-top:4px;padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .neo-card{padding:12px 20px 10px;gap:4px}
+ .neo-girl{width:52px;height:66px}
+ .neo-card h1{font-size:2rem}
+ .neo-sub{font-size:1rem}
+ .neo-impact{font-size:.92rem}
+ .neo-story{font-size:.88rem;line-height:1.34}
+ .neo-actions{gap:8px}
+ .neo-actions .btn{min-height:48px;font-size:1rem}
+ .neo-actions #playBtn{min-height:54px;font-size:1.18rem}
+ .neo-stats{font-size:.84rem;line-height:1.25}
+}
+button{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.btn,.power-toast,.bossbar .fill{transition:none}}
+</style>
+</head>
+<body class="locked">
+<div class="power-toast" id="powerToast" role="status"></div>
+
+<!-- HOME -->
+<section class="screen on" id="homeScreen"><div class="wrap neo-wrap">
+ <div class="neo-card">
+  <div class="neo-head">
+   <div class="neo-head-text">
+    <p class="neo-kicker">Fisioterapia Neonatal</p>
+    <h1><span class="neo">Neo</span><span class="quest">Quest</span></h1>
+   </div>
+   <div class="neo-girl" id="heroArt" aria-hidden="true"></div>
+  </div>
+  <p class="neo-sub">Pequenos pacientes, grandes decisões</p>
+  <p class="neo-impact">12 mundos. 12 vilões. 4 chefões. Uma missão: o primeiro fôlego! 🫧</p>
+  <p class="neo-story">Você entrou na <b>UTI neonatal</b>. Atravesse os 12 mundos, colete <b>O₂</b> e responda aos <b>cristais de pergunta</b>, sorteados a cada partida. Do Monstro do Muco ao <b>Caos Neonatal</b>: em cada mundo, <b>o vilão da fase</b> patrulha o caminho em várias formas — pule em cima dele para neutralizar, mas se ele te pegar de lado, perde um coração! Acerte e seus poderes agem sozinhos: <b>o conhecimento é sua maior arma!</b></p>
+  <div class="neo-actions">
+   <button class="btn" id="playBtn" type="button">Jogar</button>
+   <button class="btn" id="mapBtn" type="button">Mapa dos mundos</button>
+   <button class="btn" id="howBtn" type="button">Como jogar</button>
+   <button class="btn" id="libraryBtn" type="button">Biblioteca de resumos</button>
+   <button class="btn" id="reviewBtn" type="button">Revisar meus erros</button>
+  </div>
+  <p class="neo-stats" id="homeStats" aria-hidden="true"></p>
+ </div>
+</div></section>
+
+<!-- MAP -->
+<section class="screen" id="mapScreen"><div class="wrap">
+ <div class="topbar"><button class="btn ghost small" data-home type="button">‹ Início</button></div>
+ <h2 class="screen-title">🗺️ Mapa dos 12 mundos</h2>
+ <div class="map-grid" id="mapGrid"></div>
+</div></section>
+
+<!-- LIBRARY -->
+<section class="screen" id="libraryScreen"><div class="wrap">
+ <div class="topbar"><button class="btn ghost small" data-home type="button">‹ Início</button></div>
+ <h2 class="screen-title">📚 Biblioteca de resumos</h2>
+ <div class="lib-panel">
+  <p class="lib-kicker">Biblioteca</p>
+  <h3 class="lib-main">Resumos das 12 fases</h3>
+  <p class="lib-intro">Os mini-resumos dos <span class="hl">Óbvios do Semestre</span>, organizados por fase. Cada fase tem um vilão que traduz um mecanismo real para a linguagem do jogo. Leia o card da fase, <span class="hl">cubra as respostas e tente explicar em voz alta</span> — depois volte ao cristal e derrote o vilão com conhecimento. ✨</p>
+  <div class="lib-chips" id="libChips"></div>
+  <div class="lib-cards" id="libList"></div>
+  <div class="lib-refs" id="libRefs">
+   <h4>📖 Referências</h4>
+   <ol>
+    <li>CARVALHO, W. B.; KOPELMAN, B. <b>Princípios e práticas de ventilação mecânica.</b> 2. ed. Barueri: Manole, 2014.</li>
+    <li>SARMENTO, G. J. V. <b>Fisioterapia respiratória em pediatria e neonatologia.</b> 2. ed. Barueri: Manole, 2011.</li>
+    <li>WEST, J. B. <b>Fisiologia respiratória.</b> 6. ed. Barueri: Manole, 2002.</li>
+    <li>LAHÓZ, A. L. C. et al. <b>Fisioterapia em UTI pediátrica e neonatal.</b> Barueri: Manole, 2009.</li>
+    <li>BARBOSA, A. P.; CARVALHO, W. B.; JOHNSTON, C. <b>Fisioterapia.</b> São Paulo: Atheneu, 2008. (Série Terapia Intensiva Pediátrica e Neonatal).</li>
+    <li>GUYTON, A. C.; HALL, J. E. <b>Tratado de fisiologia médica.</b> Rio de Janeiro: Elsevier, 2011.</li>
+   </ol>
+   <p class="lib-note">Material de estudo e revisão — não substitui a avaliação individual do recém-nascido nem o protocolo assistencial da unidade.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- HOW -->
+<section class="screen" id="howScreen"><div class="wrap">
+ <div class="topbar"><button class="btn ghost small" data-home type="button">‹ Início</button></div>
+ <h2 class="screen-title">🎮 Como jogar</h2>
+ <div class="panel"><ul class="controls-list">
+  <li>🏃 <span>Use as <b>setas ◀ ▶</b> para correr e o botão <b>PULAR</b> para saltar. Aperte PULAR duas vezes para o <b>salto duplo</b>. No computador: setas do teclado e espaço. Controle Bluetooth também funciona.</span></li>
+  <li>🫁 <span>Colete as <b>moléculas de O₂</b> pelo caminho: elas são a sua energia.</span></li>
+  <li>💎 <span>Encoste nos <b>círculos rosa grandes com ?</b> no caminho (os cristais de perguntas): a batalha pausa e você responde com calma. São <b>7 perguntas por fase</b> e você precisa de <b>5 acertos</b> para abrir o portal de estrela ⭐. Na barra do topo do cenário, <b>✓ dourado é acerto</b> e <b>✗ rosa é erro</b>.</span></li>
+  <li>👾 <span>Em cada fase, <b>o vilão do mundo</b> patrulha o caminho em várias formas da cor da fase, além da sua forma maior. <b>Pule em cima</b> dele para neutralizar e ganhar <b>+50 pontos</b>. Se ele te pegar <b>de lado</b>, você perde um coração e 10 pontos — e fica piscando, invencível por instantes, para escapar.</span></li>
+  <li>🫧 <span>Acertou? Seus poderes agem sozinhos, sem botão novo: <b>🫧 bolha de conhecimento</b> no vilão, <b>🛡️ escudo de proteção</b>, <b>🧲 ímã de oxigênio</b> e <b>❤️ coração de recuperação</b>. <b>2 acertos seguidos</b> soltam a <b>🌪️ onda respiratória</b>, que empurra os vilões para longe. <b>3 acertos seguidos</b> desbloqueiam <b>⚡ poderes especiais</b>: <b>🌈 raio do conhecimento</b>, <b>❄️ congelamento do inimigo</b> e <b>✨ invencibilidade temporária</b>. Na batalha final, o <b>💥 superpoder do conhecimento</b> decide.</span></li>
+  <li>🕳️ <span>Cuidado com os <b>buracos no chão</b>: pule por cima deles. Se cair, perde um coração e volta para o último chão firme.</span></li>
+  <li>❤️ <span>Você tem <b>3 corações</b>. Desvie dos vilões correndo para o outro lado — essa é a sua <b>💨 esquiva rápida</b>, com um impulso de velocidade. Errar uma pergunta não elimina: a certa fica verde, a sua fica vermelha e você continua.</span></li>
+  <li>👑 <span>Chefões nas fases <b>5, 8, 11 e 12</b>: cada acerto tira energia deles. Na última, o <b>superpoder do conhecimento</b> decide a batalha.</span></li>
+  <li>✨ <span><b>O conhecimento é sua maior arma.</b></span></li>
+ </ul>
+ <p style="margin:18px 0 0"><button class="btn ghost" id="resetProgressBtn" type="button" style="color:#8a1450;border-color:#e9a8c8">Apagar progresso salvo</button></p>
+ </div>
+</div></section>
+
+<!-- REVIEW -->
+<section class="screen" id="reviewScreen"><div class="wrap">
+ <div class="topbar"><button class="btn ghost small" data-home type="button">‹ Início</button></div>
+ <h2 class="screen-title">📝 Revisar meus erros</h2>
+ <div class="panel"><div class="lib-list" id="reviewList"></div></div>
+</div></section>
+
+<!-- GAME -->
+<section class="screen" id="gameScreen"><div class="game-shell">
+ <div class="hud">
+  <div class="hud-top">
+   <button class="hud-back" id="exitBtn" type="button" aria-label="Voltar ao mapa dos mundos">‹ Mapa</button>
+   <span class="phase-name" id="hudPhase"></span>
+  </div>
+  <div class="hud-stats">
+   <span class="stat hearts" id="hudHearts" aria-label="Corações">❤️❤️❤️</span>
+   <span class="stat" id="hudScore">🏆 0 pontos</span>
+   <span class="stat" id="hudO2">🫁 O₂ 0</span>
+   <span class="stat" id="hudQuiz">💎 Perguntas 0/7 • ✔ 0 acertos</span>
+  </div>
+ </div>
+ <div class="bossbar" id="bossBar"><span id="bossName"></span><div class="track"><div class="fill" id="bossFill"></div></div></div>
+ <div class="canvas-box"><canvas id="game" width="960" height="540" aria-label="Área do jogo de plataforma"></canvas></div>
+ <div class="touch">
+  <div class="arrows">
+   <button class="tbtn" id="btnLeft" type="button" aria-label="Andar para a esquerda">◀</button>
+   <button class="tbtn" id="btnRight" type="button" aria-label="Andar para a direita">▶</button>
+  </div>
+  <button class="tbtn jump" id="btnJump" type="button" aria-label="Pular">PULAR ⬆</button>
+ </div>
+</div></section>
+
+<!-- FINAL -->
+<section class="screen" id="finalScreen"><div class="wrap"><div class="final">
+ <div class="trophy">🏆</div>
+ <h2>PARABÉNS! VOCÊ DOMINOU O UNIVERSO DA <span class="gold">FISIOTERAPIA NEONATAL!</span></h2>
+ <p>NEOQUEST – Pequenos pacientes, grandes conhecimentos.</p>
+ <p class="phrase">✨ O conhecimento é sua maior arma. ✨</p>
+ <div class="hero-art" id="finalArt" aria-hidden="true"></div>
+ <p id="finalStats"></p>
+ <div class="hero-actions">
+  <button class="btn light" id="finalMapBtn" type="button">🗺️ Voltar ao mapa</button>
+  <button class="btn" id="finalHomeBtn" type="button">🏠 Início</button>
+ </div>
+</div></div></section>
+
+<!-- QUIZ MODAL -->
+<div class="modal" id="quizModal" role="dialog" aria-modal="true">
+ <div class="modal-card quiz-card">
+  <div class="quiz-scroll" id="quizScroll">
+   <span class="quiz-tag" id="quizTag">💎 Cristal de pergunta</span>
+   <p class="quiz-q" id="quizQ"></p>
+   <div id="quizOpts"></div>
+   <div class="explain" id="quizExplain"></div>
+  </div>
+  <div class="modal-actions quiz-actions" id="quizActions" style="display:none"><button class="btn" id="quizContinue" type="button">Continuar ▶</button></div>
+ </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal" id="resultModal" role="dialog" aria-modal="true">
+ <div class="modal-card result result-card">
+  <div class="result-scroll" id="resultScroll">
+   <div class="big-stars" id="resultStars">⭐⭐⭐</div>
+   <h3 id="resultTitle"></h3>
+   <p class="nums" id="resultNums"></p>
+   <div class="review-list" id="resultReview"></div>
+  </div>
+  <div class="modal-actions result-actions">
+   <button class="btn ghost" id="resultMapBtn" type="button" style="color:#8a1450;border-color:#e9a8c8">🗺️ Mapa</button>
+   <button class="btn" id="resultRetryBtn" type="button">↻ Jogar de novo</button>
+   <button class="btn" id="resultNextBtn" type="button">Próxima fase ▶</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+/* ============ DADOS: 12 mundos ============ */
+var PHASES=[
+{n:"Portal da Neonatologia",icon:"🍼",tema:"Introdução e técnicas convencionais",vilao:"Monstro do Muco",vicon:"🦠",efeito:"slow",efeitoTxt:"O Monstro do Muco deixa você lenta nas poças de muco!",sky:["#8fd0f2","#fff3cf"],ground:"#2e8a7a",plat:"#2277a8",accent:"#f2c94c",vcolor:"#59b06a"},
+{n:"Floresta Brônquica",icon:"🌬️",tema:"Manobras de higiene brônquica (MHB)",vilao:"Rolhão Brônquico",vicon:"🌀",efeito:"slow",efeitoTxt:"O Rolhão Brônquico bloqueia o caminho e deixa você lenta!",sky:["#0b4f3a","#cdeeb0"],ground:"#14532d",plat:"#96602f",accent:"#8ee06a",vcolor:"#d9a441"},
+{n:"Vale dos Alvéolos",icon:"🎈",tema:"MRP, dispositivos e aspiração",vilao:"Colapso Alveolar",vicon:"🫧",efeito:"collapse",efeitoTxt:"O Colapso Alveolar faz plataformas murcharem sob seus pés!",sky:["#bfe3ff","#fff0f3"],ground:"#c2547c",plat:"#b83a63",accent:"#ff9e8a",vcolor:"#c04b7a"},
+{n:"Planeta Prematuro",icon:"👶",tema:"Anatomia, classificação e Apgar",vilao:"Imaturidade",vicon:"🌱",efeito:"push",efeitoTxt:"A Imaturidade empurra você para trás com rajadas de vento!",sky:["#8ea6e8","#f3e8ff"],ground:"#6f63c4",plat:"#5446a8",accent:"#ffb7d5",vcolor:"#7c5cbf"},
+{n:"Reino do Surfactante",icon:"🫧",tema:"SDR e TTN",vilao:"Tensão Superficial",vicon:"💧",efeito:"collapse",efeitoTxt:"A Tensão Superficial colapsa as plataformas alveolares!",sky:["#a8d8ea","#fff5f8"],ground:"#3f9e9a",plat:"#17707e",accent:"#f2d38a",vcolor:"#2a9d8f",boss:"SURFACTRON, o Senhor do Colapso",bossIcon:"👑"},
+{n:"Pântano Meconial",icon:"🌫️",tema:"Síndrome de aspiração meconial (SAM)",vilao:"Mecônio Tóxico",vicon:"☣️",efeito:"slow",efeitoTxt:"O Mecônio Tóxico cria poças inflamadas que deixam você lenta!",sky:["#3d4630","#a8a06b"],ground:"#2e3a22",plat:"#6b4f2a",accent:"#b89b3c",vcolor:"#7a8c2f"},
+{n:"Floresta Inflamada",icon:"🔥",tema:"Displasia broncopulmonar (DBP)",vilao:"Estresse Oxidativo",vicon:"⚡",efeito:"hurt",efeitoTxt:"O Estresse Oxidativo deixa zonas inflamadas que machucam!",sky:["#4a1420","#c65a3a"],ground:"#571f1f",plat:"#8a3b26",accent:"#ff8a3a",vcolor:"#e03434"},
+{n:"Ilha do Silêncio Respiratório",icon:"🌙",tema:"Apneia da prematuridade",vilao:"Pausa Respiratória",vicon:"😴",efeito:"freeze",efeitoTxt:"A Pausa Respiratória paralisa você por alguns segundos!",sky:["#0b1e4b","#4b3a7a"],ground:"#24356e",plat:"#5168c0",accent:"#d7e6f5",vcolor:"#5a6fd6",boss:"APNEON, o Guardião do Silêncio",bossIcon:"🌙"},
+{n:"Labirinto da Circulação Fetal",icon:"❤️",tema:"Hipertensão pulmonar persistente (HPP)",vilao:"Resistência Vascular",vicon:"🩸",efeito:"push",efeitoTxt:"A Resistência Vascular desvia você da rota com correntes fortes!",sky:["#2a0f3a","#6e1e3e"],ground:"#5e1c3a",plat:"#93304f",accent:"#4cc9f0",vcolor:"#d62850"},
+{n:"Túnel Interrompido",icon:"🔀",tema:"Atresia de esôfago",vilao:"Fístula Traqueoesofágica",vicon:"🕳️",efeito:"collapse",efeitoTxt:"A Fístula Traqueoesofágica abre buracos nas plataformas!",sky:["#31565e","#e8dcc8"],ground:"#7a4a52",plat:"#2e6f79",accent:"#c9a227",vcolor:"#b0526b"},
+{n:"Mundo das Malformações",icon:"🏗️",tema:"Gastrosquise, onfalocele e hérnia diafragmática",vilao:"Invasor Visceral",vicon:"🧩",efeito:"push",efeitoTxt:"O Invasor Visceral reorganiza o caminho e empurra você!",sky:["#bfe8f2","#fff3e0"],ground:"#c96b4a",plat:"#c2543a",accent:"#9b8ce8",vcolor:"#d96b43",boss:"ANATOMORPH, o Mestre das Estruturas",bossIcon:"🧬"},
+{n:"Batalha pela Vida",icon:"🏆",tema:"Casos clínicos integrados",vilao:"Caos Neonatal",vicon:"🌪️",efeito:"hurt",efeitoTxt:"O Caos Neonatal mistura todos os perigos dos mundos anteriores!",sky:["#1e3a8a","#6d3bbf"],ground:"#2b3a7a",plat:"#3555c4",accent:"#ffc21c",vcolor:"#9b30d9",boss:"NEONEMESIS, o Imperador do Caos Neonatal",bossIcon:"👑"}
+];
+/* Banco: 30 itens por fase no formato "termo|afirmação correta".
+   A pergunta sorteia 3 afirmações de outros itens da mesma fase como alternativas. */
+var BANK=[
+[ /* 1 Portal */
+"UTI neonatal|Unidade de terapia intensiva voltada ao recém-nascido grave ou prematuro, com monitorização contínua e suporte ventilatório.",
+"Recém-nascido (RN)|Período neonatal vai do nascimento até 28 dias de vida.",
+"Idade gestacional|Tempo de gestação em semanas; define prematuridade e orienta condutas e prognóstico.",
+"Prematuro|Recém-nascido com idade gestacional menor que 37 semanas.",
+"RN a termo|Nascimento entre 37 e 41 semanas e 6 dias de gestação.",
+"Pós-termo|Nascimento com 42 semanas ou mais de gestação.",
+"Baixo peso ao nascer|Peso de nascimento menor que 2.500 g.",
+"Muito baixo peso|Peso de nascimento menor que 1.500 g.",
+"Extremo baixo peso|Peso de nascimento menor que 1.000 g.",
+"Incubadora|Equipamento que mantém temperatura, umidade e isolamento do RN prematuro.",
+"Berço aquecido|Fonte de calor radiante usada em procedimentos e na estabilização inicial do RN.",
+"Monitorização neonatal|Acompanhamento contínuo de frequência cardíaca, respiração, SpO₂ e temperatura.",
+"SpO₂|Saturação periférica de oxigênio medida por oximetria de pulso.",
+"Frequência respiratória normal do RN|Entre 40 e 60 incursões por minuto em repouso.",
+"Frequência cardíaca normal do RN|Entre 120 e 160 batimentos por minuto em repouso.",
+"Tiragem|Retração da parede torácica ou intercostal, sinal de esforço respiratório aumentado.",
+"Batimento de asa nasal|Sinal de desconforto respiratório em que as narinas se dilatam a cada inspiração.",
+"Gemido expiratório|Som emitido na expiração para manter pressão nas vias aéreas; sinal de desconforto respiratório.",
+"Cianose|Coloração azulada da pele e mucosas por baixa oxigenação.",
+"Apneia neonatal|Pausa respiratória maior que 20 segundos, ou menor acompanhada de bradicardia ou dessaturação.",
+"Objetivo da fisioterapia neonatal|Prevenir e tratar complicações respiratórias e motoras, favorecendo oxigenação, ventilação e desenvolvimento.",
+"Avaliação fisioterapêutica|Avaliação inclui sinais vitais, padrão respiratório, ausculta, tônus, postura e tolerância ao manuseio.",
+"Ausculta pulmonar|Avalia entrada de ar e sons adventícios, como roncos e crepitações.",
+"Posicionamento terapêutico|Posturas que favorecem ventilação, conforto, organização motora e prevenção de deformidades.",
+"Manuseio mínimo|Reduzir manipulações e agrupar cuidados para diminuir estresse e gasto energético do RN.",
+"Higiene das mãos|Medida essencial para prevenir infecções na UTI neonatal antes e depois de cada contato.",
+"Sinais de estresse do RN|Choro, careta, extensão de membros, alteração de cor e instabilidade de sinais vitais.",
+"Dor neonatal|Avaliada por escalas comportamentais e fisiológicas, pois o RN não verbaliza a dor.",
+"Suporte ventilatório|Recursos que auxiliam a respiração, como CPAP, ventilação não invasiva e ventilação mecânica.",
+"Oxigenoterapia|Administração de oxigênio suplementar com monitorização, evitando tanto hipóxia quanto hiperóxia."
+],
+[ /* 2 MHB */
+"Higiene brônquica (MHB)|Manobras que mobilizam e removem secreções das vias aéreas, melhorando ventilação e oxigenação.",
+"AFE|Expiração forçada com compressão torácica para deslocar secreções das vias aéreas proximais.",
+"AFE lenta|Expiração lenta e prolongada que mobiliza secreções de vias aéreas mais distais.",
+"AFE rápida|Expiração rápida que desloca secreções de vias aéreas proximais e traqueia.",
+"ELPr|Expiração lenta prolongada, técnica passiva que mobiliza secreções periféricas em lactentes.",
+"DRR|Desobstrução rinofaríngea retrógrada: inspiração rápida que remove secreções da rinofaringe.",
+"ELTGOL|Expiração lenta total com glote aberta em decúbito lateral, mobilizando secreções do pulmão dependente.",
+"Vibração torácica|Oscilações manuais suaves na parede torácica durante a expiração para mobilizar secreções.",
+"Vibrocompressão|Associação de vibração e compressão torácica na fase expiratória.",
+"Percussão/tapotagem|Técnica clássica usada com cautela no RN pelo risco de lesões e instabilidade.",
+"Drenagem postural|Posicionamento que usa a gravidade para drenar secreções de segmentos pulmonares.",
+"Posicionamento para drenagem|Decúbitos variados escolhidos conforme a região pulmonar com secreção.",
+"Objetivo das MHB|Mobilizar secreções, prevenir atelectasias e melhorar a troca gasosa.",
+"Contraindicação das MHB|Instabilidade hemodinâmica, pneumotórax não drenado e hipertensão intracraniana contraindicam manobras vigorosas.",
+"Sinais de intolerância|Dessaturação, bradicardia, palidez e aumento do esforço respiratório indicam interromper a manobra.",
+"Secreção em vias aéreas|Causa roncos, aumento da resistência e piora da ventilação se não removida.",
+"Atelectasia|Colapso de alvéolos ou segmentos pulmonares, muitas vezes por obstrução por secreção.",
+"Hiperinsuflação|Aprisionamento de ar por obstrução parcial das vias aéreas.",
+"Compressão torácica manual|Pressão suave sobre o tórax na expiração para aumentar o fluxo expiratório.",
+"Mobilidade torácica|Manobras que preservam a expansibilidade da caixa torácica do RN.",
+"Padrão respiratório|Avaliação de ritmo, profundidade e uso de musculatura acessória na respiração.",
+"Vias aéreas superiores|Nariz e rinofaringe concentram secreções que a DRR ajuda a remover.",
+"Instilação de soro fisiológico|Pode fluidificar secreções antes da aspiração ou da DRR, com volume pequeno.",
+"Frequência das sessões|Definida pela quantidade de secreção, estabilidade clínica e resposta do RN.",
+"Avaliação antes e depois|Comparar ausculta, SpO₂ e esforço respiratório antes e após a manobra.",
+"Monitorização durante a manobra|Observar SpO₂, frequência cardíaca e cor do RN durante todo o atendimento.",
+"Fragilidade torácica do prematuro|Costelas flexíveis e caixa torácica complacente exigem manobras suaves.",
+"Precaução após mamada|Evitar manobras logo após a alimentação pelo risco de refluxo e aspiração.",
+"ELPr como técnica passiva|O fisioterapeuta conduz a expiração lenta sem esforço ativo do lactente.",
+"Técnicas expiratórias|AFE, ELPr e ELTGOL usam o fluxo expiratório para transportar secreções em direção à traqueia."
+],
+[ /* 3 MRP */
+"Manobras de reexpansão pulmonar (MRP)|Técnicas que recrutam alvéolos colapsados e aumentam volumes pulmonares.",
+"CPAP|Pressão positiva contínua nas vias aéreas que mantém alvéolos abertos e reduz o trabalho respiratório.",
+"Ventilação não invasiva (VNI)|Suporte ventilatório por interface nasal ou máscara, sem tubo traqueal.",
+"Cânula nasal de O₂|Dispositivo de baixo fluxo para oxigenoterapia em RN com desconforto leve.",
+"Halo/capacete de oxigênio|Dispositivo que envolve a cabeça do RN para ofertar oxigênio em concentração controlada.",
+"Ventilação mecânica invasiva|Suporte ventilatório por tubo orotraqueal quando o RN não sustenta a respiração.",
+"Tubo orotraqueal (TOT)|Via artificial que garante ventilação e permite aspiração traqueal.",
+"Aspiração de vias aéreas|Remoção de secreções com sonda para manter vias aéreas pérvias.",
+"Aspiração em sistema fechado|Permite aspirar sem desconectar o ventilador, preservando pressão e oxigenação.",
+"Pressão de aspiração|Deve ser a menor eficaz, evitando trauma da mucosa das vias aéreas.",
+"Tempo de aspiração|Cada passagem deve ser breve, em torno de 10 a 15 segundos no máximo.",
+"Pré-oxigenação|Aumentar temporariamente a oferta de oxigênio antes da aspiração para prevenir hipoxemia.",
+"Tamanho da sonda de aspiração|Deve ser menor que a metade do diâmetro interno do tubo traqueal.",
+"Complicações da aspiração|Hipoxemia, bradicardia, atelectasia e trauma de mucosa podem ocorrer.",
+"PEEP|Pressão positiva ao final da expiração que evita colapso alveolar.",
+"FiO₂|Fração inspirada de oxigênio ofertada ao RN, ajustada pela saturação alvo.",
+"Complacência pulmonar|Facilidade de expansão do pulmão; está reduzida na SDR.",
+"Resistência das vias aéreas|Aumenta com secreções, edema e tubo traqueal estreito.",
+"Volume corrente|Volume de ar mobilizado a cada respiração; no RN gira em torno de 4 a 6 ml/kg.",
+"Recrutamento alveolar|Reabertura de alvéolos colapsados por pressão positiva e posicionamento.",
+"Posição prona|Decúbito ventral supervisionado na UTI que pode melhorar oxigenação e sincronia toracoabdominal.",
+"Decúbito lateral seletivo|Posicionar o pulmão mais saudável para baixo pode melhorar a oxigenação no RN.",
+"Hiperinsuflação manual|Insulflações com balão para reexpandir áreas colapsadas, com cautela e monitorização.",
+"Nebulização|Administração de medicamentos ou soro em aerossol pelas vias aéreas.",
+"Umidificação e aquecimento dos gases|Protegem a mucosa respiratória e fluidificam secreções em RN ventilado.",
+"Critérios de extubação|Estabilidade clínica, esforço respiratório adequado e baixos parâmetros ventilatórios.",
+"Falha de extubação|Necessidade de reintubação por apneia, esforço excessivo ou piora gasométrica.",
+"Surfactante exógeno|Reposição do surfactante por via traqueal em prematuros com SDR.",
+"Desmame ventilatório|Redução gradual dos parâmetros conforme a melhora clínica do RN.",
+"Pressão média das vias aéreas|Pressão média aplicada ao longo do ciclo respiratório, ligada à oxigenação."
+],
+[ /* 4 Prematuro */
+"Prematuro extremo|Nascimento antes de 28 semanas de gestação.",
+"Muito prematuro|Nascimento entre 28 e 31 semanas e 6 dias.",
+"Prematuro moderado|Nascimento entre 32 e 33 semanas e 6 dias.",
+"Prematuro tardio|Nascimento entre 34 e 36 semanas e 6 dias.",
+"PIG|Pequeno para a idade gestacional: peso abaixo do percentil 10.",
+"AIG|Adequado para a idade gestacional: peso entre os percentis 10 e 90.",
+"GIG|Grande para a idade gestacional: peso acima do percentil 90.",
+"Índice de Apgar|Avalia vitalidade ao nascer no 1º e no 5º minuto de vida.",
+"Componentes do Apgar|Frequência cardíaca, esforço respiratório, tônus, irritabilidade reflexa e cor.",
+"Vias aéreas do RN|Estreitas e com maior resistência ao fluxo de ar que as do adulto.",
+"Caixa torácica do prematuro|Muito complacente, com tendência a retrações durante a inspiração.",
+"Diafragma do prematuro|Menor proporção de fibras resistentes à fadiga, com maior risco de apneia e fadiga.",
+"Respiração nasal preferencial|O RN respira preferencialmente pelo nariz; obstrução nasal causa desconforto.",
+"Surfactante imaturo|Produção insuficiente no prematuro favorece colapso alveolar e SDR.",
+"Centro respiratório imaturo|Controle respiratório instável favorece apneia da prematuridade.",
+"Pele do prematuro|Fina e permeável, com grandes perdas de calor e água.",
+"Termorregulação|Prematuros perdem calor facilmente e precisam de incubadora aquecida.",
+"Hipotonia do prematuro|Tônus muscular reduzido, com postura mais em extensão.",
+"Sucção e deglutição|Reflexos imaturos antes de 34 semanas dificultam alimentação oral.",
+"Canal arterial|Comunicação fetal entre aorta e artéria pulmonar que deve fechar após o nascimento.",
+"Forame oval|Comunicação fetal entre os átrios que se fecha funcionalmente após o nascimento.",
+"Hemoglobina fetal|Tem maior afinidade pelo oxigênio que a hemoglobina do adulto.",
+"Reservas de glicogênio|Baixas no prematuro, com risco de hipoglicemia.",
+"Rins imaturos|Capacidade limitada de concentrar urina e regular líquidos e eletrólitos.",
+"Sistema imune imaturo|Maior suscetibilidade a infecções no prematuro.",
+"Retinopatia da prematuridade|Doença da retina associada à prematuridade e à oxigenoterapia mal controlada.",
+"Hemorragia intraventricular|Sangramento cerebral frequente em prematuros extremos.",
+"Enterocolite necrosante|Doença intestinal grave do prematuro, com inflamação e necrose do intestino.",
+"Osteopenia da prematuridade|Mineralização óssea deficiente em prematuros, com risco de fraturas.",
+"Idade corrigida|Idade cronológica ajustada pela prematuridade para avaliar crescimento e desenvolvimento."
+],
+[ /* 5 SDR/TTN */
+"SDR|Síndrome do desconforto respiratório causada pela deficiência de surfactante no prematuro.",
+"Causa da SDR|Deficiência quantitativa e qualitativa de surfactante pulmonar.",
+"Surfactante|Substância que reduz a tensão superficial alveolar e evita o colapso dos alvéolos.",
+"Pneumócitos tipo II|Células alveolares responsáveis pela produção do surfactante.",
+"Tensão superficial|Força que tende a colapsar o alvéolo; o surfactante a reduz.",
+"Complacência na SDR|Reduzida: o pulmão fica rígido e exige maior esforço para expandir.",
+"Radiografia na SDR|Aspecto em vidro fosco difuso com broncogramas aéreos.",
+"Atelectasia na SDR|Colapso alveolar disseminado pela falta de surfactante.",
+"Corticoide antenatal|Administrado à gestante em risco de parto prematuro para amadurecer o pulmão fetal.",
+"CPAP precoce|Estratégia inicial na SDR para manter alvéolos abertos e evitar intubação.",
+"Surfactante exógeno na SDR|Reposição traqueal que melhora complacência e oxigenação.",
+"Técnica LISA|Administração de surfactante por cateter fino com o RN em respiração espontânea no CPAP.",
+"TTN|Taquipneia transitória do recém-nascido por retenção de líquido pulmonar fetal.",
+"Causa da TTN|Atraso na reabsorção do líquido pulmonar após o nascimento.",
+"TTN e cesárea eletiva|Mais frequente em cesáreas sem trabalho de parto, que ajudam a eliminar o líquido pulmonar.",
+"Taquipneia|Frequência respiratória acima de 60 incursões por minuto no RN.",
+"Evolução da TTN|Quadro autolimitado, com melhora em 24 a 72 horas.",
+"Radiografia na TTN|Hiperinsuflação, cisuras espessadas e líquido nas fissuras.",
+"Diferenciar SDR e TTN|SDR atinge prematuros e piora nas primeiras horas; TTN atinge termo e melhora rápido.",
+"Gemido na SDR|Esforço para manter pressão expiratória e evitar colapso alveolar.",
+"Necessidade de oxigênio|Na TTN costuma ser baixa e breve; na SDR pode ser alta e prolongada.",
+"Gasometria na SDR|Pode mostrar hipoxemia e acidose respiratória por hipoventilação.",
+"Hipertensão pulmonar associada|SDR grave pode cursar com hipertensão pulmonar e shunt direita-esquerda.",
+"Fisioterapia na SDR|Manuseio mínimo, posicionamento e higiene brônquica suave apenas se houver secreção.",
+"Aspiração na SDR|Indicada somente com secreção, pois pode desrecrutar alvéolos e causar dessaturação.",
+"Percussão vigorosa|Evitar no prematuro com SDR pelo risco de lesões e instabilidade.",
+"Monitorização na SDR|SpO₂, esforço respiratório e gasometria guiam o suporte ventilatório.",
+"Desmame de oxigênio|Redução gradual da FiO₂ mantendo a saturação dentro da faixa alvo.",
+"Saturação alvo do prematuro|Faixas moderadas evitam hipóxia e os danos da hiperóxia, como retinopatia.",
+"Alta após TTN|Após resolução do desconforto, alimentação adequada e estabilidade clínica."
+],
+[ /* 6 SAM */
+"SAM|Síndrome de aspiração meconial: aspiração de mecônio para as vias aéreas do RN.",
+"Mecônio|Primeiras fezes do RN, esverdeadas e viscosas.",
+"Eliminação de mecônio intraútero|Associada a sofrimento fetal e maturidade intestinal, comum no pós-termo.",
+"Líquido meconial espesso|Aumenta o risco de obstrução e inflamação das vias aéreas.",
+"Obstrução em válvula|Mecônio obstrui parcialmente a via aérea: o ar entra, mas sai com dificuldade.",
+"Hiperinsuflação na SAM|Aprisionamento de ar distal à obstrução parcial por mecônio.",
+"Atelectasia na SAM|Obstrução completa por mecônio colapsa segmentos pulmonares.",
+"Pneumonite química|Inflamação pulmonar causada pelos componentes do mecônio aspirado.",
+"Inativação do surfactante|O mecônio inativa o surfactante e piora a complacência pulmonar.",
+"Hipertensão pulmonar na SAM|Complicação frequente que causa hipoxemia grave por shunt direita-esquerda.",
+"Radiografia na SAM|Infiltrados grosseiros e irregulares com áreas de hiperinsuflação.",
+"Pneumotórax na SAM|Risco aumentado pelo aprisionamento de ar e pela ventilação com pressão positiva.",
+"RN vigoroso com mecônio|Não se recomenda aspiração traqueal de rotina; prioriza-se o cuidado habitual.",
+"RN não vigoroso com mecônio|Priorizar ventilação com pressão positiva se houver apneia ou bradicardia.",
+"Ventilação mecânica na SAM|Indicada na insuficiência respiratória grave, com estratégia protetora.",
+"Óxido nítrico inalatório|Vasodilatador pulmonar seletivo usado na hipertensão pulmonar associada à SAM.",
+"ECMO|Oxigenação por membrana extracorpórea para casos refratários graves.",
+"Fisioterapia na SAM|Higiene brônquica cautelosa e posicionamento conforme estabilidade clínica.",
+"Aspiração de secreções na SAM|Remove mecônio e secreções das vias aéreas superiores quando indicado.",
+"Posicionamento na SAM|Decúbitos que favorecem ventilação e drenagem, com monitorização contínua.",
+"Sinais de desconforto na SAM|Taquipneia, tiragem, gemido, cianose e tórax hiperinsuflado.",
+"Tórax em barril|Hiperinsuflação torácica típica do aprisionamento de ar na SAM.",
+"Gasometria na SAM|Hipoxemia e acidose indicam gravidade e guiam o suporte.",
+"Infecção associada|O mecônio favorece crescimento bacteriano; avalia-se antibioticoterapia.",
+"Lavagem com surfactante|Estratégia estudada para remover mecônio e repor surfactante em casos selecionados.",
+"Prevenção da SAM|Monitorização fetal adequada e assistência ao parto em centro com suporte neonatal.",
+"Pós-termo e SAM|Gestação prolongada aumenta o risco de eliminação e aspiração de mecônio.",
+"Sofrimento fetal|Hipóxia intraútero estimula peristaltismo e relaxamento do esfíncter, eliminando mecônio.",
+"Evolução da SAM|Pode variar de quadro leve a insuficiência respiratória grave com hipertensão pulmonar.",
+"Desmame na SAM|Redução gradual do suporte conforme melhora da oxigenação e da radiografia."
+],
+[ /* 7 DBP */
+"DBP|Displasia broncopulmonar: doença pulmonar crônica do prematuro dependente de oxigênio.",
+"Critério diagnóstico da DBP|Necessidade de oxigênio por pelo menos 28 dias, avaliada às 36 semanas de idade corrigida.",
+"Prematuridade extrema e DBP|Principal fator de risco, junto à ventilação prolongada e à hiperóxia.",
+"Ventilação prolongada|Pressão e volume excessivos lesionam o pulmão imaturo e favorecem DBP.",
+"Hiperóxia|Excesso de oxigênio gera radicais livres e lesão pulmonar no prematuro.",
+"Volutrauma|Lesão pulmonar por volumes correntes excessivos.",
+"Barotrauma|Lesão pulmonar por pressões ventilatórias elevadas.",
+"Inflamação na DBP|Processo inflamatório interrompe o desenvolvimento alveolar e vascular.",
+"Nova DBP|Forma atual, com alvéolos maiores e em menor número por interrupção do desenvolvimento.",
+"Classificação da DBP|Leve, moderada ou grave conforme necessidade de oxigênio e suporte às 36 semanas.",
+"Taquipneia crônica|Sinal frequente do RN com DBP, com tiragem e maior trabalho respiratório.",
+"Retenção de CO₂|Hipercapnia crônica pode ocorrer na DBP grave, com compensação metabólica.",
+"Cor pulmonale|Sobrecarga do ventrículo direito pela hipertensão pulmonar associada à DBP.",
+"Diuréticos na DBP|Reduzem edema pulmonar e melhoram temporariamente a complacência.",
+"Cafeína|Reduz apneia e também diminui a incidência de DBP em prematuros.",
+"Vitamina A|Suplementação pode reduzir DBP em prematuros de extremo baixo peso.",
+"Corticoide pós-natal|Facilita extubação, mas usado com cautela pelos efeitos adversos.",
+"Nutrição na DBP|Suporte calórico adequado é essencial para crescimento e reparo pulmonar.",
+"Crescimento na DBP|Ganho de peso pobre piora o prognóstico respiratório.",
+"Fisioterapia na DBP|Posicionamento, higiene brônquica suave e estimulação do desenvolvimento motor.",
+"Estimulação motora|Previne atrasos do desenvolvimento frequentes em prematuros com DBP.",
+"Desenvolvimento neuropsicomotor|Deve ser acompanhado e estimulado desde a internação.",
+"Oxigênio domiciliar|Alguns RN com DBP recebem alta com oxigênio em casa e acompanhamento.",
+"Saturação alvo na DBP|Manter oxigenação adequada evita hipertensão pulmonar e prejuízo ao crescimento.",
+"Palivizumabe|Anticorpo monoclonal que previne infecção grave pelo vírus sincicial respiratório em grupos de risco.",
+"Refluxo gastroesofágico|Frequente na DBP e pode piorar o quadro respiratório por microaspirações.",
+"Traqueostomia|Considerada em DBP grave com ventilação prolongada sem previsão de extubação.",
+"Rehospitalização|RN com DBP têm maior risco de reinternações por infecções respiratórias no primeiro ano.",
+"Orientação à família|Cuidados com oxigênio, medicações e sinais de alerta são parte do tratamento.",
+"Prevenção da DBP|CPAP precoce, ventilação protetora, cafeína e controle da FiO₂ reduzem o risco."
+],
+[ /* 8 Apneia */
+"Apneia da prematuridade|Pausas respiratórias do prematuro por imaturidade do controle respiratório.",
+"Apneia central|Ausência de fluxo e de esforço respiratório por imaturidade do centro respiratório.",
+"Apneia obstrutiva|Esforço respiratório presente, mas sem fluxo por obstrução das vias aéreas superiores.",
+"Apneia mista|Combinação de componente central e obstrutivo no mesmo episódio.",
+"Centro respiratório imaturo|Resposta ventilatória instável aos níveis de oxigênio e CO₂.",
+"Cafeína|Tratamento de escolha da apneia da prematuridade, estimulando o centro respiratório.",
+"CPAP na apneia|Mantém vias aéreas pérvias e reduz episódios obstrutivos e mistos.",
+"Estimulação tátil|Toque suave pode interromper episódios leves de apneia.",
+"Bradicardia associada|Queda da frequência cardíaca acompanha episódios prolongados de apneia.",
+"Dessaturação na apneia|Queda da SpO₂ durante a pausa respiratória.",
+"Infecção e apneia|Sepse pode se manifestar com aumento dos episódios de apneia.",
+"Anemia e apneia|Anemia agrava episódios de apneia no prematuro.",
+"Hipoglicemia e apneia|Distúrbio metabólico que pode precipitar pausas respiratórias.",
+"Refluxo e apneia|Refluxo gastroesofágico pode desencadear apneia obstrutiva.",
+"Temperatura e apneia|Hipertermia e instabilidade térmica aumentam episódios de apneia.",
+"Monitorização da apneia|Monitores cardiorrespiratórios detectam pausas, bradicardia e dessaturação.",
+"Posição prona supervisionada|Na UTI, pode reduzir episódios de apneia e melhorar a sincronia toracoabdominal.",
+"Teofilina|Metilxantina alternativa à cafeína, com mais efeitos adversos.",
+"Ventilação na apneia|Episódios graves e refratários podem exigir ventilação não invasiva ou invasiva.",
+"Respiração periódica|Pausas curtas alternadas com respiração rápida, padrão comum e benigno no prematuro.",
+"Diferenciar apneia e pausa periódica|Apneia é pausa prolongada ou com bradicardia/dessaturação; pausa periódica é breve e sem repercussão.",
+"Resolução da apneia|Costuma resolver entre 34 e 36 semanas; em extremos pode persistir até cerca de 43 semanas corrigidas.",
+"Alta após apneia|Exige período sem episódios significativos e estabilidade clínica.",
+"Flexão do pescoço|Posição com pescoço fletido obstrui vias aéreas e favorece apneia obstrutiva.",
+"Secreção nasal|Obstrução nasal favorece apneia obstrutiva e deve ser aspirada.",
+"Sono REM|Episódios de apneia são mais frequentes no sono ativo do prematuro.",
+"Quimiorreceptores imaturos|Resposta anormal à hipóxia contribui para a apneia da prematuridade.",
+"Resposta bifásica à hipóxia|Prematuro responde à hipóxia com breve aumento e depois depressão da ventilação.",
+"Prostaglandinas|Substâncias que deprimem o centro respiratório do prematuro.",
+"Convulsão como diferencial|Eventos apneicos atípicos podem ser manifestação de convulsão neonatal."
+],
+[ /* 9 HPP */
+"HPP|Hipertensão pulmonar persistente do recém-nascido: resistência vascular pulmonar elevada após o nascimento.",
+"Resistência vascular pulmonar|Na HPP permanece alta, desviando sangue dos pulmões.",
+"Shunt direita-esquerda|Passagem de sangue não oxigenado para a circulação sistêmica pelo canal arterial ou forame oval.",
+"Cianose diferencial|Membros inferiores mais cianóticos que os superiores pelo shunt ductal.",
+"SpO₂ pré e pós-ductal|Diferença maior que 10% entre mão direita e pé sugere shunt ductal.",
+"Ecocardiograma|Exame que confirma HPP, estima pressões e exclui cardiopatia congênita.",
+"Óxido nítrico inalatório|Vasodilatador pulmonar seletivo, tratamento específico da HPP.",
+"Ventilação otimizada|Recrutar pulmão e corrigir hipoxemia e acidose reduz a resistência vascular pulmonar.",
+"Acidose e HPP|Acidose aumenta a resistência vascular pulmonar e piora o shunt.",
+"Hipotensão na HPP|Pressão sistêmica baixa aumenta o shunt direita-esquerda; deve ser tratada.",
+"Inotrópicos|Medicamentos que sustentam pressão arterial e função cardíaca na HPP.",
+"Sildenafil|Vasodilatador pulmonar usado em casos selecionados de HPP.",
+"Milrinona|Inodilatador usado quando há disfunção ventricular associada.",
+"ECMO na HPP|Suporte extracorpóreo para HPP refratária grave.",
+"Causas de HPP|SAM, SDR, sepse, hérnia diafragmática e hipoplasia pulmonar são causas frequentes.",
+"Circulação fetal|Pulmões recebem pouco fluxo; o sangue desvia pelo canal arterial e forame oval.",
+"Canal arterial|Na vida fetal desvia sangue da artéria pulmonar para a aorta.",
+"Forame oval|Na vida fetal desvia sangue do átrio direito para o esquerdo.",
+"Líquido pulmonar fetal|Pulmão fetal é preenchido por líquido produzido pelo próprio pulmão.",
+"Transição ao nascer|Ventilação e oxigênio reduzem a resistência vascular pulmonar e fecham os shunts fetais.",
+"Queda da RVP|Ocorre com expansão pulmonar, oxigênio e produção de vasodilatadores como o óxido nítrico.",
+"Labilidade na HPP|Pequenos estímulos causam grandes quedas de saturação.",
+"Manuseio mínimo na HPP|Reduz crises de hipoxemia desencadeadas por manipulação.",
+"Sedação e analgesia|Diminuem agitação e consumo de oxigênio na HPP grave.",
+"Fisioterapia na HPP|Atendimento extremamente cauteloso, apenas com estabilidade e monitorização.",
+"Aspiração na HPP|Pré-oxigenar e aspirar rapidamente para evitar crise de hipoxemia.",
+"Gasometria pré-ductal|Coleta da artéria radial direita reflete a oxigenação cerebral.",
+"Radiografia na HPP|Coração geralmente normal; pulmão varia conforme a doença de base.",
+"Pressão pulmonar suprassistêmica|Pressão na artéria pulmonar acima da sistêmica indica HPP grave.",
+"Sobrecarga de ventrículo direito|Consequência da resistência vascular pulmonar elevada e sustentada."
+],
+[ /* 10 Atresia */
+"Atresia de esôfago|Interrupção da continuidade do esôfago, impedindo a passagem para o estômago.",
+"Fístula traqueoesofágica|Comunicação anormal entre traqueia e esôfago, presente na maioria dos casos.",
+"Tipo mais comum|Atresia com fístula distal: coto superior cego e coto inferior ligado à traqueia.",
+"Polidrâmnio|Excesso de líquido amniótico, sinal pré-natal de atresia de esôfago.",
+"Salivação excessiva|Baba abundante ao nascer sugere impossibilidade de deglutir secreções.",
+"Tosse e cianose à alimentação|Tentativa de mamar causa tosse, engasgo e cianose na atresia.",
+"Sonda que não progride|Sonda nasogástrica encontra resistência e se enrola no coto esofágico.",
+"Radiografia com sonda|Sonda enrolada no mediastino confirma o diagnóstico.",
+"Abdome distendido|Ar no estômago e intestino indica fístula distal pérvia.",
+"Abdome escavado|Ausência de ar no abdome sugere atresia sem fístula.",
+"Associação VACTERL|Anomalias vertebrais, anorretais, cardíacas, traqueoesofágicas, renais e de membros associadas.",
+"Anomalias cardíacas|Devem ser investigadas com ecocardiograma antes da cirurgia.",
+"Cirurgia corretiva|Ligadura da fístula e anastomose dos cotos esofágicos.",
+"Gastrostomia|Via de alimentação ou descompressão gástrica em casos selecionados.",
+"Jejum|RN com atresia de esôfago permanece em jejum até a correção.",
+"Sonda de Replogle|Sonda de dupla via com aspiração contínua do coto proximal para evitar aspiração de saliva.",
+"Cabeceira elevada|Posição que reduz refluxo de conteúdo gástrico pela fístula para os pulmões.",
+"Ventilação com máscara|Evitar: o ar passa pela fístula e distende o estômago, piorando a ventilação.",
+"Intubação na atresia|Cautela para não ventilar preferencialmente pela fístula.",
+"Pneumonia aspirativa|Complicação por aspiração de saliva e conteúdo gástrico.",
+"Ventilação pós-operatória|Suporte ventilatório após a correção, protegendo a anastomose.",
+"Estenose da anastomose|Estreitamento do esôfago operado, complicação tardia frequente.",
+"Refluxo gastroesofágico|Muito frequente após correção da atresia de esôfago.",
+"Traqueomalácia|Fraqueza da parede traqueal que causa tosse característica e desconforto.",
+"Fisioterapia pré-operatória|Posicionamento, aspiração de secreções orais e monitorização respiratória.",
+"Fisioterapia pós-operatória|Higiene brônquica suave e posicionamento respeitando a anastomose.",
+"Nutrição parenteral|Suporte nutricional até a alimentação enteral ser liberada.",
+"Prematuridade associada|Frequente e influencia o momento e o tipo de correção cirúrgica.",
+"Deglutição após correção|Avaliada gradualmente antes de liberar alimentação oral plena.",
+"Alta hospitalar|Após alimentação adequada, ganho de peso e orientação sobre refluxo e engasgos."
+],
+[ /* 11 Malformações */
+"Gastrosquise|Defeito da parede abdominal com exposição das alças intestinais sem membrana de cobertura.",
+"Local da gastrosquise|Geralmente à direita da inserção do cordão umbilical, com cordão íntegro.",
+"Alças expostas|Intestino em contato com líquido amniótico pode ficar edemaciado e espessado.",
+"Perdas na gastrosquise|Grandes perdas de líquido e calor pelas alças expostas exigem reposição e proteção.",
+"Proteção das vísceras|Saco estéril transparente ou filme plástico protege e permite visualizar as alças.",
+"Onfalocele|Defeito da parede abdominal com vísceras herniadas recobertas por membrana.",
+"Cordão na onfalocele|O cordão umbilical se insere no saco herniário.",
+"Anomalias associadas à onfalocele|Cardíacas e cromossômicas são frequentes e devem ser investigadas.",
+"Hérnia diafragmática congênita|Defeito do diafragma com passagem de vísceras abdominais para o tórax.",
+"Hérnia de Bochdalek|Tipo mais comum, posterolateral e geralmente à esquerda.",
+"Hipoplasia pulmonar|Pulmão pouco desenvolvido pela compressão das vísceras no tórax.",
+"Abdome escavado na hérnia|Abdome vazio porque as vísceras estão no tórax.",
+"Sons intestinais no tórax|Sinal clínico de hérnia diafragmática ao exame físico.",
+"Ventilação com máscara na hérnia|Contraindicada: distende o estômago no tórax e comprime ainda mais o pulmão.",
+"Intubação precoce|Conduta na sala de parto para RN com hérnia diafragmática e desconforto.",
+"Sonda gástrica na hérnia|Descomprime o estômago herniado e melhora a ventilação.",
+"Hipertensão pulmonar na hérnia|Complicação grave associada à hipoplasia pulmonar.",
+"Cirurgia da hérnia diafragmática|Realizada após estabilização clínica, não como emergência imediata.",
+"Silo de fechamento|Fechamento gradual da parede abdominal quando não é possível fechar de uma vez.",
+"Atresia intestinal|Pode estar associada à gastrosquise e exige correção associada.",
+"Infecção nas malformações|Vísceras expostas aumentam o risco infeccioso; proteção estéril é essencial.",
+"Termorregulação|Prevenir hipotermia é prioridade nas malformações de parede abdominal.",
+"Reposição de fluidos|Perdas elevadas exigem hidratação venosa generosa e monitorizada.",
+"Fisioterapia nas malformações|Posicionamento cuidadoso e suporte respiratório conforme estabilidade.",
+"Ventilação protetora|Pressões baixas protegem o pulmão hipoplásico da hérnia diafragmática.",
+"ECMO na hérnia diafragmática|Suporte em casos graves refratários selecionados.",
+"Fígado herniado|Presença do fígado no tórax indica pior prognóstico na hérnia diafragmática.",
+"Diagnóstico pré-natal|Ultrassonografia detecta gastrosquise, onfalocele e hérnia diafragmática antes do parto.",
+"Parto em centro terciário|Nascimento programado onde há UTI neonatal e cirurgia pediátrica.",
+"Desenvolvimento após correção|Acompanhamento motor e respiratório é parte do cuidado prolongado."
+],
+[ /* 12 Casos clínicos */
+"Caso: prematuro de 29 semanas, gemido, tiragem e vidro fosco no RX|Diagnóstico provável: SDR por deficiência de surfactante; conduta: CPAP precoce e avaliar surfactante.",
+"Caso: RN a termo de cesárea eletiva, taquipneia leve que melhora em 48h|Diagnóstico provável: TTN por retenção de líquido pulmonar; conduta: suporte e observação.",
+"Caso: pós-termo com líquido meconial espesso, tórax em barril e infiltrados grosseiros|Diagnóstico provável: SAM; conduta: suporte ventilatório e vigilância de hipertensão pulmonar.",
+"Caso: prematuro extremo com 30 dias de oxigênio e taquipneia crônica|Diagnóstico provável: DBP; conduta: desmame lento de O₂, nutrição e fisioterapia de desenvolvimento.",
+"Caso: prematuro de 31 semanas com pausas de 25s e bradicardia|Diagnóstico provável: apneia da prematuridade; conduta: cafeína, CPAP e monitorização.",
+"Caso: RN cianótico, SpO₂ mão direita 92% e pé 78%|Diagnóstico provável: HPP com shunt ductal; conduta: otimizar ventilação e avaliar óxido nítrico.",
+"Caso: RN babando muito, sonda nasogástrica não progride|Diagnóstico provável: atresia de esôfago; conduta: jejum, sonda de Replogle e avaliação cirúrgica.",
+"Caso: RN com alças intestinais expostas sem membrana, à direita do umbigo|Diagnóstico provável: gastrosquise; conduta: proteger vísceras com saco estéril e repor fluidos.",
+"Caso: RN com vísceras abdominais recobertas por membrana e cordão no saco|Diagnóstico provável: onfalocele; conduta: proteger o saco e investigar anomalias associadas.",
+"Caso: RN com abdome escavado, sons intestinais no tórax e cianose|Diagnóstico provável: hérnia diafragmática; conduta: intubar, sonda gástrica e evitar ventilação com máscara.",
+"Caso: prematuro em CPAP com secreção espessa e roncos|Conduta: higiene brônquica suave e aspiração apenas se houver secreção, com monitorização.",
+"Caso: RN ventilado dessatura durante aspiração traqueal|Conduta: interromper, pré-oxigenar nas próximas e reduzir tempo e pressão de aspiração.",
+"Caso: RN com atelectasia de lobo superior direito e secreção|Conduta: posicionamento para drenagem do segmento e manobras expiratórias suaves.",
+"Caso: prematuro com apneias frequentes apesar da cafeína|Conduta: associar CPAP, investigar infecção, anemia e distúrbios metabólicos.",
+"Caso: RN com SAM e hipoxemia refratária ao ventilador|Conduta: avaliar hipertensão pulmonar, óxido nítrico e critérios de ECMO.",
+"Caso: RN com SDR piorando apesar do CPAP e FiO₂ subindo|Conduta: indicar surfactante exógeno e reavaliar suporte ventilatório.",
+"Caso: prematuro com DBP em alta com oxigênio domiciliar|Conduta: orientar família sobre O₂, medicações, sinais de alerta e seguimento.",
+"Caso: RN pós-correção de atresia com tosse ao mamar|Conduta: avaliar estenose da anastomose, refluxo e deglutição antes de avançar dieta.",
+"Caso: RN com hérnia diafragmática e hipertensão pulmonar grave|Conduta: ventilação protetora, óxido nítrico e cirurgia só após estabilização.",
+"Caso: prematuro instável, hipotenso e com pneumotórax não drenado|Conduta: contraindicar manobras vigorosas de higiene brônquica até estabilizar.",
+"Caso: RN a termo com taquipneia, tiragem leve e RX com cisuras espessadas|Diagnóstico provável: TTN; conduta: oxigênio se necessário e reavaliação seriada.",
+"Caso: prematuro de 26 semanas, caixa torácica com retrações e apneias|Conduta: CPAP, cafeína, posicionamento e manuseio mínimo.",
+"Caso: RN com gastrosquise e alças edemaciadas sem condições de fechamento|Conduta: silo para fechamento gradual da parede abdominal.",
+"Caso: RN com onfalocele gigante e cardiopatia associada|Conduta: manejo conservador do saco e planejamento cirúrgico individualizado.",
+"Caso: RN ventilado com secreção e queda de SpO₂ ao manuseio|Conduta: agrupar cuidados, pré-oxigenar e aspirar em sistema fechado.",
+"Caso: prematuro com DBP, refluxo e microaspirações|Conduta: posicionamento antirrefluxo, ajuste de dieta e higiene brônquica suave.",
+"Caso: RN com HPP que dessatura a cada manipulação|Conduta: manuseio mínimo, sedação/analgesia e agrupar procedimentos.",
+"Caso: RN com apneia obstrutiva e pescoço muito fletido no ninho|Conduta: reposicionar com pescoço neutro e aspirar secreção nasal.",
+"Caso: prematuro com SDR e necessidade crescente de pressão no CPAP|Conduta: reavaliar surfactante, posicionamento prono supervisionado e gasometria.",
+"Caso: RN estável, 5 acertos na fase e portal aberto|Conduta da heroína: atravessar o portal de estrela e comemorar — conhecimento aplicado salva pequenos pacientes."
+]
+];
+
+/* ============ ESTADO / PROGRESSO ============ */
+var store={stars:{},errors:[],totalO2:0};
+try{var saved=localStorage.getItem("neoquest-progress");if(saved)store=JSON.parse(saved);}catch(e){}
+if(!store||typeof store!=="object")store={stars:{},errors:[],totalO2:0};
+if(!store.stars||typeof store.stars!=="object")store.stars={};
+if(!Array.isArray(store.errors))store.errors=[];
+store.errors=store.errors.filter(function(e){return e&&typeof e.q==="string"&&typeof e.right==="string";});
+if(typeof store.totalO2!=="number"||!(store.totalO2>=0))store.totalO2=0;
+function save(){try{localStorage.setItem("neoquest-progress",JSON.stringify(store));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ============ SOM (ligado direto, sem botão) ============ */
+var AC=null;
+function beep(f,d,type){try{
+ if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+ o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));
+}catch(e){}}
+function sfx(name){
+ if(name==="o2")beep(1180,.09);
+ else if(name==="jump")beep(520,.12,"triangle");
+ else if(name==="crystal"){beep(880,.12);setTimeout(function(){beep(1320,.16);},90);}
+ else if(name==="right"){beep(784,.12);setTimeout(function(){beep(1046,.14);},100);setTimeout(function(){beep(1568,.2);},200);}
+ else if(name==="wrong")beep(220,.25,"sawtooth");
+ else if(name==="hurt")beep(180,.2,"square");
+ else if(name==="win"){[523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){beep(f,.22,"triangle");},i*130);});}
+}
+
+/* ============ PERSONAGEM (mesma do BioQuest, desenhada no código) ============ */
+function heroSVG(size){
+ /* Exatamente a mesma bonequinha do jogo (drawHero), mesmas coordenadas e
+    proporções: cabelo castanho reto cobrindo a testa até os óculos rosa de
+    dois círculos, jaleco branco triangular, perninhas roxas e sapatos rosa
+    redondos. viewBox justo ao desenho, sem cortar a cabeça. */
+ return '<svg width="'+size+'" height="'+Math.round(size*1.38)+'" viewBox="-30 -47 60 86" aria-hidden="true">'
+ +'<ellipse cx="0" cy="34" rx="22" ry="4.5" fill="rgba(0,0,0,.22)"/>'
+ +'<path d="M-4 14 L-6 27" stroke="#3b2b4f" stroke-width="7" stroke-linecap="round"/>'
+ +'<path d="M5 14 L7 27" stroke="#3b2b4f" stroke-width="7" stroke-linecap="round"/>'
+ +'<circle cx="-6" cy="28" r="5" fill="#e5448b"/><circle cx="7" cy="28" r="5" fill="#e5448b"/>'
+ +'<path d="M-14 -12 L14 -12 L17 17 L-17 17 Z" fill="#ffffff"/>'
+ +'<path d="M-6 -12 L6 -12 L0 4 Z" fill="#ffd1e4"/>'
+ +'<path d="M12 -8 L19 6" stroke="#f2b58c" stroke-width="6" stroke-linecap="round"/>'
+ +'<circle cx="0" cy="-24" r="14" fill="#f7c59f"/>'
+ +'<path d="M-16 -30 A14 14 0 0 1 12 -30 Z" fill="#5b341f"/>'
+ +'<rect x="-16" y="-32" width="7" height="24" fill="#5b341f"/>'
+ +'<circle cx="-6" cy="-24" r="6" fill="none" stroke="#e5448b" stroke-width="3"/>'
+ +'<circle cx="7" cy="-24" r="6" fill="none" stroke="#e5448b" stroke-width="3"/>'
+ +'<path d="M0 -24 L1 -24" stroke="#e5448b" stroke-width="3"/>'
+ +'<circle cx="-6" cy="-24" r="1.8" fill="#35162e"/><circle cx="7" cy="-24" r="1.8" fill="#35162e"/>'
+ +'<path d="M-3 -18 A4 4 0 0 0 5 -18" stroke="#b81f68" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+}
+$("heroArt").innerHTML=heroSVG(76);
+$("finalArt").innerHTML='<div class="final-scene">'
+ +'<svg class="scene" viewBox="0 0 640 300" aria-hidden="true">'
+ +'<defs><linearGradient id="utiSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d6472"/><stop offset=".62" stop-color="#11939b"/><stop offset="1" stop-color="#7fd8cf"/></linearGradient>'
+ +'<radialGradient id="utiGlow" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="rgba(255,225,150,.85)"/><stop offset="1" stop-color="rgba(255,225,150,0)"/></radialGradient></defs>'
+ +'<rect width="640" height="300" fill="url(#utiSky)"/><rect width="640" height="300" fill="url(#utiGlow)"/>'
+ +'<g fill="#ffffff"><circle cx="52" cy="42" r="3"/><circle cx="150" cy="26" r="2.4"/><circle cx="268" cy="38" r="2.8"/><circle cx="392" cy="24" r="2.4"/><circle cx="505" cy="44" r="3"/><circle cx="592" cy="28" r="2.4"/><circle cx="96" cy="86" r="2"/><circle cx="552" cy="92" r="2.2"/></g>'
+ +'<text x="320" y="52" text-anchor="middle" font-size="34">⭐</text>'
+ +'<ellipse cx="320" cy="286" rx="330" ry="34" fill="#0a4a5c"/>'
+ /* incubadora esquerda + monitor */
+ +'<g><rect x="38" y="196" width="150" height="58" rx="16" fill="#e8f8fb"/><path d="M48 198 A65 58 0 0 1 178 198 Z" fill="rgba(190,240,255,.55)" stroke="#ffffff" stroke-width="4"/>'
+ +'<ellipse cx="113" cy="192" rx="42" ry="13" fill="#ffb3cd"/><circle cx="88" cy="184" r="11" fill="#f7c59f"/><rect x="58" y="254" width="14" height="24" rx="5" fill="#0a5a6e"/><rect x="154" y="254" width="14" height="24" rx="5" fill="#0a5a6e"/>'
+ +'<rect x="52" y="96" width="86" height="58" rx="10" fill="#12303f" stroke="#8fe3ff" stroke-width="3"/><polyline points="60,126 78,126 86,108 96,140 104,126 130,126" fill="none" stroke="#54e0a0" stroke-width="4" stroke-linejoin="round"/></g>'
+ /* incubadora direita + monitor */
+ +'<g><rect x="452" y="196" width="150" height="58" rx="16" fill="#e8f8fb"/><path d="M462 198 A65 58 0 0 1 592 198 Z" fill="rgba(190,240,255,.55)" stroke="#ffffff" stroke-width="4"/>'
+ +'<ellipse cx="527" cy="192" rx="42" ry="13" fill="#aee9ff"/><circle cx="502" cy="184" r="11" fill="#f7c59f"/><rect x="472" y="254" width="14" height="24" rx="5" fill="#0a5a6e"/><rect x="568" y="254" width="14" height="24" rx="5" fill="#0a5a6e"/>'
+ +'<rect x="502" y="96" width="86" height="58" rx="10" fill="#12303f" stroke="#ffb3cd" stroke-width="3"/><polyline points="510,126 528,126 536,108 546,140 554,126 580,126" fill="none" stroke="#ff8fc0" stroke-width="4" stroke-linejoin="round"/></g>'
+ /* cristais, O2 e estrelas douradas em volta dela */
+ +'<g font-size="30"><text x="196" y="120">💎</text><text x="414" y="120">💎</text><text x="232" y="196">⭐</text><text x="382" y="196">⭐</text></g>'
+ +'<g><circle cx="222" cy="152" r="19" fill="rgba(140,220,255,.5)" stroke="#ffffff" stroke-width="3"/><text x="222" y="159" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff">O₂</text>'
+ +'<circle cx="418" cy="152" r="19" fill="rgba(140,220,255,.5)" stroke="#ffffff" stroke-width="3"/><text x="418" y="159" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff">O₂</text></g>'
+ +'</svg><div class="final-hero">'+heroSVG(110)+'</div></div>';
+
+/* ============ NAVEGAÇÃO ============ */
+var screens=["homeScreen","mapScreen","libraryScreen","howScreen","reviewScreen","gameScreen","finalScreen"];
+function show(id){
+ screens.forEach(function(s){$(s).classList.toggle("on",s===id);});
+ document.body.classList.toggle("locked",id==="gameScreen"||id==="homeScreen");
+ window.scrollTo(0,0);
+ if(id==="homeScreen")renderHome();
+ if(id==="mapScreen")renderMap();
+ if(id==="reviewScreen")renderReview();
+}
+function totalStars(){var t=0;for(var k in store.stars)t+=store.stars[k];return t;}
+function renderHome(){
+ var next=0;for(var i=0;i<12;i++){if(!store.stars[i]){next=i;break;}next=11;}
+ var hasProgress=totalStars()>0||(store.totalO2||0)>0||(store.errors&&store.errors.length>0);
+ $("playBtn").textContent=hasProgress?"Continuar de onde parei":"Jogar";
+ $("playBtn").onclick=function(){startPhase(next);};
+ $("homeStats").textContent="Fase "+(next+1)+"/12 — "+PHASES[next].n+" • ⭐ "+totalStars()+" de 36 • 🫁 O₂ "+(store.totalO2||0);
+}
+function renderMap(){
+ var g=$("mapGrid");g.innerHTML="";
+ PHASES.forEach(function(p,i){
+  var st=store.stars[i]||0;
+  var d=document.createElement("div");d.className="phase";
+  d.style.background="linear-gradient(150deg,"+p.ground+","+p.sky[0]+")";
+  d.innerHTML='<div class="num">FASE '+(i+1)+' DE 12</div><h3>'+p.icon+' '+esc(p.n)+'</h3><p>'+esc(p.tema)+'</p>'
+   +'<span class="villain">'+p.vicon+' '+esc(p.vilao)+'</span>'
+   +(p.boss?'<span class="bossbadge">'+p.bossIcon+' CHEFÃO</span>':"")
+   +'<div class="stars">'+"⭐".repeat(st)+"☆".repeat(3-st)+'</div>'
+   +'<button class="btn" type="button">▶ Jogar fase '+(i+1)+'</button>';
+  d.querySelector("button").onclick=function(){startPhase(i);};
+  g.appendChild(d);
+ });
+}
+/* Biblioteca: resumos por fase, adaptados dos Óbvios do Semestre de Fisioterapia Neonatal.
+   Formato: LIB[fase] = [ [título da seção, [ [destaque, texto], ... ] ], ... ] */
+var LIB=[
+[ /* 1 Portal da Neonatologia — Introdução */
+["O raciocínio antes da técnica",[
+["Neonato não é adulto pequeno","a técnica depende da idade, da anatomia, da fisiologia, da doença, da condição clínica, da cooperação e do desenvolvimento neuropsicomotor. Não copie uma conduta de adulto para um recém-nascido."],
+["Primeiro, descubra o problema","o pulmão está obstruído por secreção, com áreas colapsadas, com sobrecarga de líquido ou com dificuldade de perfusão? É o mecanismo que define a conduta."],
+["MHB não é a mesma coisa que MRP","as manobras de higiene brônquica mobilizam e removem secreções; as manobras de reexpansão pulmonar favorecem a expansão de áreas hipoventiladas ou colapsadas. Uma técnica pode ter efeitos associados, mas o objetivo principal muda."],
+["Objetivo não é conduta","objetivo é melhorar a oxigenação; conduta é posicionar, monitorar e ajustar o suporte respiratório conforme a indicação. Quando a pergunta pede como executar, responda com a execução — não só com o objetivo."],
+["Nem todo desconforto é secreção","taquipneia, gemência, tiragens e cianose sugerem comprometimento respiratório, mas não provam presença de muco. Avalie ausculta, exames, estabilidade e necessidade real de intervenção."],
+["A segurança vem antes da técnica","em recém-nascido instável, prematuro ou recém-operado, a indicação é individualizada. Manipulação mínima, monitorização e proteção dos dispositivos podem ser mais importantes que qualquer manobra."],
+["Avaliar, intervir, reavaliar","compare trabalho respiratório, oxigenação, ausculta e estabilidade antes e depois da conduta: é a resposta do bebê que diz se a técnica ajudou."]
+]]],
+[ /* 2 Floresta Brônquica — MHB */
+["MHB: o básico que cai",[
+["Convencionais × atuais","convencionais são percussão, vibração e drenagem postural, baseadas em ondas mecânicas e gravidade. As atuais — AFE, ELPr, ELTGOL e drenagem autógena assistida — respeitam as diferenças anatômicas e fisiológicas do recém-nascido e da criança."],
+["Esquema monoalveolar","crepitações finas apontam região de troca alveolar e pedem inspiração lenta e reexpansão; sibilos indicam vias pequenas e médias, com técnicas expiratórias lentas quando indicadas; roncos são de vias de maior calibre e respondem a fluxo expiratório mais rápido; obstrução nasal é higiene extratorácica."],
+["Percussão: a frequência não bate","a frequência necessária para mobilizar secreção é de 25–35 Hz, mas a mão humana alcança só 1–8 Hz. A força aplicada e a rigidez do tórax influenciam a transmissão — e a alta complacência torácica e a maleabilidade brônquica do recém-nascido reduzem o efeito."],
+["Vibração não é percussão","é oscilação manual no final da expiração, que modifica a reologia do muco. O batimento ciliar gira em torno de 13 Hz, e a depuração é favorecida entre 11–15 Hz. Contraindicações: osteomielite, osteopenia da prematuridade e enfisema subcutâneo."],
+["Drenagem postural é gravidade","a posição depende da avaliação clínica e radiológica e pode ser associada às manobras de higiene brônquica. Não confunda drenagem postural com Trendelenburg obrigatório."],
+["Trendelenburg não é para todo mundo","prematuridade, refluxo gastroesofágico, hipertensão intracraniana, instabilidade hemodinâmica, cardiopatias e insuficiência respiratória são restrições importantes a essa posição."],
+["Ausculta é pista, não sentença","sibilo também pode indicar broncoespasmo — que é contraindicação da AFE. A escolha da técnica nunca deve ser feita apenas pelo som."]
+]],
+["MHB: fluxo e volume",[
+["AFE lenta × AFE rápida","AFE é aumento do fluxo expiratório. A lenta usa fluxo prolongado e alcança vias de menor calibre; a rápida aumenta o fluxo e desloca secreção das vias médias e grandes. Na forma passiva convencional, as mãos torácica e abdominal sincronizam o movimento expiratório."],
+["AFE ponte é a do prematuro","na técnica da ponte, a mão torácica é ativa e a abdominal funciona só como apoio, sem compressão abdominal ativa, em decúbito dorsal com elevação de 30°. Começar no platô inspiratório evita o bloqueio defensivo por estímulo precoce."],
+["Contraindicações da AFE","broncoespasmo, osteopenia da prematuridade, hipertensão pulmonar, enterocolite necrosante e hemorragia intracraniana."],
+["ELPr: expiração lenta prolongada","técnica passiva aplicada ao lactente no final da expiração espontânea, prolongando-a até o volume residual. Busca maior volume expirado e desinsuflação. Refluxo, período alimentar, atresia de esôfago, instabilidade e fraturas costais contraindicam."],
+["DRR é nariz e rinofaringe","a desobstrução rinofaríngea retrógrada é manobra inspiratória, com ou sem solução fisiológica, para vias extratorácicas — não para secreção alveolar. Ausência de tosse e estridor laríngeo são restrições."],
+["Drenagem autógena: três volumes","baixo volume descola a secreção, médio volume carreia e alto volume elimina, com huffing e tosse. A versão ativa exige cooperação; a assistida é a modalidade para quem não coopera."],
+["ELTGOL é diferente da ELPr","na ELTGOL o paciente fica em decúbito lateral com o lado acometido para baixo, com glote aberta, da capacidade residual funcional ao volume residual. É técnica ativa ou ativo-assistida, para cooperantes acima de 10–12 anos — não é técnica de lactente."]
+]]],
+[ /* 3 Vale dos Alvéolos — MRP, tosse, instrumentos e aspiração */
+["MRP: encher sem confundir",[
+["O que a reexpansão melhora","expansibilidade toracopulmonar, complacência, ventilação, volumes e capacidades e trocas gasosas. Pode reverter atelectasias e, de quebra, auxiliar na remoção de secreções — mas o objetivo é recuperar expansão, não simplesmente tirar catarro."],
+["IMS, fracionada e soluços","a inspiração máxima sustentada é inspiração ativa até a capacidade pulmonar total, sustentada por segundos. A fracionada usa pequenas inspirações com pausas; os soluços são pequenas inspirações sucessivas sem pausas. A fracionada é contraindicada em elevada resistência de vias aéreas."],
+["Expiração abreviada × desde o volume residual","na abreviada, inspirações profundas se intercalam com expirações pequenas e, no terceiro ciclo, a expiração é completa. Desde o volume residual, primeiro se expira ao máximo até o volume residual e depois se inspira até a capacidade pulmonar total."],
+["Descompressão brusca tem limite etário","só após 1 ano de vida. O recém-nascido tem volume corrente menor e pode não gerar fluxo inspiratório para retornar ao volume basal, o que favorece colapso alveolar. Não é exercício neonatal."],
+["Freno labial × exercício diafragmático","o freno labial retarda a expiração, aumenta a pressão intrabrônquica e ajuda a evitar colapso dinâmico. O exercício diafragmático prioriza a atividade do diafragma e o volume corrente. Ambos pressupõem participação do paciente."],
+["Incentivador não é treinador de força","Respiron é incentivo a fluxo e Voldyne é incentivo a volume, ambos inspiratórios. Threshold IMT e POWERbreathe oferecem resistência inspiratória para treino muscular, em paciente cooperante e com carga baseada na pressão inspiratória máxima — não são aparelhos de treino voluntário em recém-nascido."],
+["PEP/EPAP × IMT × CPAP","PEP e EPAP aplicam pressão positiva na expiração, mantendo as vias aéreas abertas. O IMT impõe resistência na inspiração, visando força muscular. E o CPAP oferece pressão contínua durante todo o ciclo — três princípios diferentes."]
+]],
+["Tosse e instrumentos: eliminar o que foi mobilizado",[
+["TEF, CAR e huffing","a técnica de expiração forçada usa glote aberta: huff de baixo volume mobiliza e huff de alto volume elimina. O ciclo ativo da respiração combina controle respiratório, expansão torácica e técnica de expiração forçada."],
+["Três tipos de tosse","provocada, por estímulo mecânico traqueal; dirigida, voluntária e solicitada; assistida, com auxílio manual à expulsão. O reflexo de tosse é imaturo ao nascimento, e a tosse provocada é contraindicada em prematuros."],
+["Bag squeezing × hiperinsuflação manual","o bag squeezing associa insuflação e vibração expiratória, seguida de aspiração quando indicada. Na hiperinsuflação manual, a insuflação é lenta até o platô e a expiração é rápida, com fluxo expiratório maior que o inspiratório."],
+["Desconectar o ventilador tem consequência","pode causar perda da capacidade residual funcional, colapso pulmonar e dessaturação. Hiperinsuflação manual e bag squeezing não são rotina universal, especialmente em prematuros e pacientes instáveis."],
+["Flutter, Shaker e Acapella","são dispositivos de pressão expiratória positiva oscilatória: a expiração gera pressão e oscilações que mobilizam a secreção, e huff e tosse complementam. O TheraPEP mantém pressão expiratória, sem equivaler à oscilação."],
+["Idade e interface importam","na oscilação expiratória, máscara a partir de 2 anos e bocal a partir de 5 anos são referências didáticas, não autorização automática. Hemoptise e pneumotórax não drenado são alertas."]
+]],
+["Aspiração de vias aéreas",[
+["Aberta × fechada","no sistema aberto, desconecta-se o circuito para aspirar; no fechado, o cateter fica acoplado ao circuito, preservando pressão e oxigenação."],
+["Aspiração é por necessidade, não por horário","indica-se pela clínica — secreção visível, roncos, dessaturação, aumento do esforço — monitorando saturação e frequência cardíaca, sem instilação rotineira de soro e seguindo o protocolo neonatal."]
+]]],
+[ /* 4 Planeta Prematuro — diferenças e classificação */
+["O neonato e seus números",[
+["Por que o recém-nascido fadiga mais","o diafragma é mais achatado, com inserção horizontal e menor proporção de fibras tipo I, resistentes à fadiga. Caixa torácica muito complacente, vias aéreas pequenas e ventilação colateral pouco desenvolvida favorecem colapso."],
+["Surfactante: quem produz","o pneumócito tipo II. Ele reduz a tensão superficial e ajuda a manter os alvéolos abertos. A produção começa na fase canalicular e amadurece na fase sacular; o desenvolvimento alveolar continua após o nascimento."],
+["Ordem do desenvolvimento pulmonar","embrionário, pseudoglandular, canalicular, sacular e alveolar. Associe a fase canalicular ao início da produção de surfactante."],
+["Classificação por idade gestacional","pré-termo é menos de 37 semanas; termo vai de 37 semanas a 41 semanas e 6 dias; pós-termo é 42 semanas ou mais. Peso e idade gestacional são critérios diferentes."],
+["Peso absoluto × peso para a idade","baixo peso é menos de 2.500 g; muito baixo, menos de 1.500 g; extremo baixo, menos de 1.000 g. Já PIG, AIG e GIG dependem da curva de peso para a idade gestacional: em geral abaixo do percentil 10, entre os percentis 10 e 90 e acima do percentil 90."],
+["Capurro, New Ballard e Apgar","Capurro e New Ballard estimam a idade gestacional — o New Ballard é útil em prematuros extremos. O Apgar avalia vitalidade, não idade gestacional: frequência cardíaca, respiração, tônus, irritabilidade reflexa e cor, habitualmente no 1º e no 5º minuto, repetindo se indicado."],
+["Siglas que aparecem nas manobras","VC é volume corrente; VR, volume residual; VRI, volume de reserva inspiratória; CRF, capacidade residual funcional; CPT, capacidade pulmonar total; CV, capacidade vital. A CRF é o volume que resta após a expiração normal; o VR, após a expiração máxima."]
+]]],
+[ /* 5 Reino do Surfactante — SDR × TTN */
+["SDR × TTN: dois mecanismos distintos",[
+["SDR é falta de surfactante","a síndrome do desconforto respiratório, também chamada doença da membrana hialina, é mais comum no prematuro. Deficiência de surfactante aumenta a tensão superficial, reduz complacência e capacidade residual funcional, colapsa alvéolos e gera shunt e hipoxemia."],
+["Radiografia e sinais da SDR","vidro moído, infiltrado reticulogranular difuso e broncograma aéreo. Gemência expiratória, batimento de asas nasais, tiragens, taquipneia e cianose logo após nascer, podendo piorar nas primeiras 36–48 horas."],
+["Prevenção e tratamento da SDR","corticoide antenatal favorece a maturação pulmonar e o surfactante exógeno repõe a deficiência quando indicado, junto a suporte respiratório com CPAP ou ventilação mecânica e controle térmico e hídrico."],
+["TTN é líquido que demorou a sair","na taquipneia transitória do recém-nascido, a reabsorção lenta do líquido pulmonar fetal causa edema pulmonar e taquipneia. Em geral é quadro leve ou moderado — e não é deficiência primária de surfactante."],
+["Radiografia da TTN","congestão para-hilar simétrica, o chamado coração cabeludo, cisuras interlobares espessadas e hiperinsuflação. A frequência respiratória pode chegar a 60–100 por minuto, e estertores finos podem aparecer."],
+["Fisioterapia na SDR e na TTN","avaliar trabalho respiratório, oxigenação e expansão, posicionar e colaborar com o suporte ventilatório. Higiene brônquica e aspiração só se indicadas por secreção e estabilidade: a TTN não é muco para retirar."],
+["Pista rápida de caso","prematuro com vidro moído e broncograma faz pensar em SDR; recém-nascido taquipneico com líquido nas cisuras e congestão hilar faz pensar em TTN. Nenhum achado isolado confirma o diagnóstico."]
+]]],
+[ /* 6 Pântano Meconial — SAM */
+["SAM: obstrução e inflamação",[
+["Como começa","pela aspiração de líquido amniótico com mecônio. A hipóxia fetal pode estimular o peristaltismo e relaxar o esfíncter anal, e a maturação intestinal também favorece a eliminação de mecônio antes do nascimento. Mecônio não é simplesmente uma secreção comum."],
+["Três mecanismos para lembrar","obstrução das vias aéreas, pneumonite química e inativação do surfactante. A obstrução completa pode causar atelectasia; a parcial cria efeito valvular e hiperinsuflação."],
+["Radiografia heterogênea","ao contrário do infiltrado difuso da SDR, a SAM pode mostrar atelectasias e hiperinsuflação ao mesmo tempo, com infiltrado alveolar grosseiro."],
+["Pistas do recém-nascido","líquido amniótico meconial, impregnação de pele e unhas e desconforto respiratório após o nascimento. Mecônio no líquido, sozinho, não estabelece o diagnóstico de SAM."],
+["Complicações que merecem atenção","hipertensão pulmonar neonatal, pneumotórax e complicações da asfixia. Hipoxemia e acidose podem manter a resistência vascular pulmonar elevada."],
+["Conduta individualizada","manter vias aéreas pérvias, melhorar as trocas gasosas e reduzir o trabalho respiratório, monitorizando e ajustando o suporte. Técnicas de higiene e reexpansão conforme necessidade, estabilidade e risco de escape aéreo — com manipulação mínima se houver hipertensão pulmonar."],
+["Não confunda os dois sentidos de aspiração","a presença de mecônio não torna a aspiração traqueal obrigatória. Quando há obstrução que compromete a ventilação, a equipe segue o protocolo de reanimação; a aspiração traqueal é quando indicada, não de rotina."]
+]]],
+[ /* 7 Floresta Inflamada — DBP */
+["Displasia broncopulmonar",[
+["DBP é doença pulmonar crônica","o critério clássico é a necessidade de oxigênio acima de 21% por pelo menos 28 dias. A classificação considera a idade da reavaliação e o suporte respiratório: não basta saber a fração inspirada de oxigênio de hoje."],
+["Gravidade na classificação clássica","leve em ar ambiente; moderada com fração inspirada de oxigênio menor que 0,30; grave com 0,30 ou mais, ou com pressão positiva em CPAP ou ventilação mecânica, no momento de avaliação definido pelo critério. Existem definições mais modernas."],
+["Clássica × nova DBP","a clássica cursa com necrose, inflamação, fibrose e lesão de vias aéreas. A nova é interrupção do desenvolvimento alveolar e vascular, com hipoalveolização e menor fibrose. Não é apenas a mesma doença em versão mais leve."],
+["O que aumenta o risco","prematuridade, ventilação mecânica, exposição prolongada ao oxigênio, infecção, persistência do canal arterial, desnutrição e fatores associados. A história de prematuridade com suporte respiratório prolongado é a pista."],
+["Prevenção não é só diminuir o oxigênio","pré-natal adequado, corticoide antenatal, surfactante quando indicado, suporte não invasivo e ventilação protetora, tratamento das condições associadas e nutrição adequada — evitando tanto hipoxemia quanto hiperóxia."],
+["Objetivo e conduta não são iguais","objetivos são preservar a função pulmonar, reduzir exacerbações e favorecer o desenvolvimento. Condutas são avaliação respiratória, posicionamento, monitorização, suporte conforme a necessidade e higiene brônquica quando indicada."],
+["SDR × DBP","a SDR é problema agudo ligado à deficiência de surfactante; a DBP é doença crônica do pulmão em desenvolvimento. Um prematuro com SDR pode evoluir com DBP, mas não obrigatoriamente."]
+]]],
+[ /* 8 Ilha do Silêncio — Apneia */
+["Apneia da prematuridade: o que diferencia",[
+["Apneia × respiração periódica","apneia é pausa respiratória de cerca de 20 segundos ou mais, ou menor acompanhada de bradicardia, dessaturação ou cianose. Na respiração periódica, ciclos de respiração se alternam com pausas curtas, geralmente menores que 10 segundos e sem repercussão importante."],
+["Central, obstrutiva e mista","na central não há esforço nem fluxo. Na obstrutiva há esforço, mas não há fluxo, por obstrução das vias aéreas. A mista combina as duas — e é a mais frequente."],
+["Por que o prematuro tem apneia","imaturidade do controle respiratório, menor coordenação, vias aéreas pequenas e maleáveis, língua relativamente grande, caixa torácica complacente e fadiga muscular."],
+["Diagnóstico exige excluir outras causas","infecção e alterações metabólicas, cardíacas ou neurológicas também causam apneia. Avaliação clínica, monitorização e exames conforme a suspeita: não atribua toda pausa à prematuridade."],
+["Cafeína e CPAP","a cafeína é uma metilxantina que estimula o controle respiratório e pode reduzir os episódios. O CPAP mantém as vias aéreas pérvias e ajuda sobretudo nos componentes obstrutivos e mistos."],
+["Prevenir e monitorar","posicionamento adequado em ambiente monitorizado, controle térmico, nutrição, vias aéreas pérvias e mínima manipulação conforme a necessidade, acompanhando frequência cardíaca, saturação e padrão respiratório."],
+["Pista rápida de prova","se há movimento torácico sem entrada de ar, pense em obstrutiva; se não há esforço nem fluxo, central; se os dois mecanismos se alternam, mista."]
+]]],
+[ /* 9 Labirinto da Circulação — HPP */
+["HPP: a circulação não virou",[
+["Circulação fetal: três desvios","o ducto venoso desvia parte do sangue do fígado; o forame oval leva sangue do átrio direito ao esquerdo; o canal arterial leva da artéria pulmonar à aorta. Na vida fetal, quem faz as trocas gasosas é a placenta."],
+["O que deveria mudar ao nascer","com a expansão pulmonar e a oxigenação, a resistência vascular pulmonar diminui. Na hipertensão pulmonar persistente, ela permanece elevada, mantém o desvio direita-esquerda e reduz a oxigenação sistêmica. O problema principal é vascular, embora o bebê apresente hipoxemia."],
+["Exame mais importante","o ecocardiograma com Doppler avalia pressão pulmonar e shunts e ajuda a excluir cardiopatias. A monitorização pré e pós-ductal, na mão direita e no membro inferior, pode revelar diferença de saturação."],
+["Círculo vicioso","hipoxemia gera acidose, que causa vasoconstrição pulmonar, que aumenta o shunt e piora a hipoxemia. A hipercapnia também pode agravar a hipertensão pulmonar."],
+["Óxido nítrico não é oxigênio","o óxido nítrico inalatório é vasodilatador pulmonar seletivo: ativa a guanilato ciclase, aumenta o GMP cíclico e promove relaxamento vascular com redução do cálcio intracelular. O desmame é gradual, para evitar rebote."],
+["Fisioterapia: menos estímulo, mais vigilância","monitorizar oxigenação, estabilidade e suporte ventilatório e otimizar a ventilação com cautela. A AFE é contraindicada na hipertensão pulmonar, e manobras agressivas não cabem em instabilidade."],
+["Pista rápida de prova","hipoxemia grave e lábil com resistência vascular pulmonar elevada e shunt direita-esquerda faz pensar em HPP, que pode coexistir com SAM, SDR e hérnia diafragmática."]
+]]],
+[ /* 10 Túnel Interrompido — Atresia de esôfago */
+["Atresia de esôfago: o esôfago interrompido",[
+["Definição e classificação","interrupção congênita da continuidade do esôfago. Tipo A é a atresia pura; B, fístula proximal; C, fístula distal — a mais comum; D, fístulas proximal e distal; E, fístula em H sem atresia. Não confunda dificuldade de alimentação com problema primário do pulmão."],
+["Pistas do caso","polidrâmnio e ausência da bolha gástrica podem sugerir o diagnóstico no pré-natal. Após nascer: salivação excessiva, espuma oral, tosse, cianose e engasgos — e a sonda não progride até o estômago."],
+["Fístula distal muda o abdome","o ar pode passar da traqueia para o estômago pela fístula distal e causar distensão abdominal. A radiografia auxilia a confirmação e a avaliação do padrão de gás."],
+["Associação VACTERL","alterações vertebrais, anorretais, cardíacas, traqueoesofágicas, renais e de membros podem acompanhar a atresia e precisam ser investigadas."],
+["Pré e pós-operatório têm prioridades distintas","antes da cirurgia, prevenir broncoaspiração, com descompressão e aspiração do coto proximal pela equipe, hidratação e suporte. A cirurgia fecha a fístula, quando presente, e restabelece a continuidade do esôfago."],
+["Proteja a anastomose","nos primeiros dias, evitar tensão na região operada e manobras agressivas: a ELPr é contraindicada na atresia de esôfago. Posicionamento, suporte e aspiração respeitam a orientação cirúrgica e a estabilidade."],
+["Complicações para lembrar","deiscência, estenose, refluxo gastroesofágico, traqueomalácia, recorrência da fístula e complicações respiratórias. O objetivo é prevenir complicações sem comprometer a correção cirúrgica."]
+]]],
+[ /* 11 Mundo das Malformações */
+["Gastrosquise × onfalocele",[
+["Gastrosquise: vísceras sem cobertura","defeito geralmente à direita do umbigo, sem envolvimento do cordão e sem membrana protetora. As alças ficam em contato com o líquido amniótico; intestino e estômago são os órgãos mais comuns."],
+["Onfalocele: vísceras com membrana","defeito no anel umbilical, com o cordão no ápice do saco e membrana âmnio-peritoneal recobrindo as vísceras, que podem incluir fígado e intestino. Tem maior associação com malformações e cromossomopatias."],
+["Classificação da onfalocele","pequena com menos de 2 cm e gigante com mais de 15 cm, com vários órgãos — são limites de referência, e outras classificações existem. Não extrapole o tamanho isoladamente."],
+["Urgência e tratamento","na gastrosquise: proteção estéril das alças, termorregulação, sonda orogástrica, acesso venoso e correção cirúrgica urgente. Na onfalocele íntegra, abordagem conservadora ou cirúrgica conforme o defeito e o quadro clínico; se houver ruptura, é urgência."],
+["Síndrome compartimental abdominal","após a redução das vísceras, o aumento da pressão intra-abdominal desloca o diafragma para cima, reduz complacência e volume pulmonar, aumenta a pressão de vias aéreas e ainda reduz retorno venoso, débito cardíaco e perfusão renal."],
+["Fisioterapia no pós-operatório","monitorizar trabalho respiratório, ventilação, perfusão e estabilidade, posicionar protegendo a região operada e evitar compressão abdominal e manobras que aumentem a pressão sem autorização, com suporte ventilatório conforme a avaliação."],
+["O óbvio que diferencia","sem saco e lateral ao umbigo é gastrosquise; com saco e cordão no ápice é onfalocele. Distensão, oligúria e piora ventilatória após o fechamento alertam para aumento da pressão abdominal."]
+]],
+["Hérnia diafragmática congênita",[
+["O defeito é no diafragma","as vísceras abdominais herniam para o tórax por uma abertura no diafragma e prejudicam o desenvolvimento pulmonar. Hipoplasia pulmonar e hipertensão pulmonar são os pontos centrais."],
+["Bochdalek × Morgagni","a hérnia de Bochdalek é posterolateral, a mais comum, geralmente à esquerda. A de Morgagni é anterior, frequentemente à direita. A localização do defeito diferencia os tipos."],
+["Abdome escavado é pista","desconforto respiratório, cianose, tórax assimétrico, abdome escafoide e desvio do ictus e do mediastino. No pré-natal podem aparecer vísceras no tórax, polidrâmnio e ausência de bolha gástrica no abdome."],
+["Lua de mel: cuidado","as primeiras 24–48 horas podem ser um período transitório de estabilidade antes da piora da hipertensão pulmonar. Estabilidade inicial não exclui gravidade."],
+["Não insuflar o estômago","na suspeita de hérnia diafragmática, evitar ventilação com máscara facial quando possível, porque ela distende as vísceras dentro do tórax. O manejo da via aérea e a descompressão gástrica são da equipe neonatal."],
+["Cirurgia não é a primeira prioridade","primeiro vêm estabilização respiratória e hemodinâmica, ventilação protetora, monitorização pré e pós-ductal e manipulação mínima. A cirurgia é após a estabilização, salvo urgências específicas como estrangulamento."],
+["Diferença final","na gastrosquise e na onfalocele, as vísceras saem da cavidade abdominal para o exterior. Na hérnia diafragmática, elas migram para o interior do tórax e comprometem o desenvolvimento pulmonar."]
+]]],
+[ /* 12 Batalha pela Vida — revisão final */
+["Bate-pronto de prova: revise os contrastes",[
+["Se o enunciado disser secreção","pense em manobras de higiene brônquica, se indicadas. Se disser colapso ou atelectasia, avalie expansão e reexpansão. Resistência na inspiração é treino muscular inspiratório; pressão na expiração é PEP. Pausas respiratórias pedem classificar esforço e fluxo."],
+["Três radiografias, três mecanismos","SDR tem vidro moído e broncograma aéreo, pelo surfactante que falta. TTN tem coração cabeludo e cisuras espessadas, pelo líquido que ficou. SAM mistura atelectasia e hiperinsuflação, pela obstrução heterogênea."],
+["Três doenças, três palavras","DBP é cronicidade e desenvolvimento interrompido; apneia é imaturidade do controle respiratório; HPP é resistência vascular pulmonar e shunt."],
+["Quatro armadilhas","não trate todo sibilo como secreção; não confunda treino inspiratório com incentivador; não use manobra ativa em recém-nascido sem cooperação; não use pressão ou manipulação indiscriminada em prematuros, hipertensão pulmonar e pós-operatórios."],
+["Modelo de raciocínio para caso clínico","primeiro identifique a alteração cinético-funcional; depois formule o objetivo específico — oxigenação, ventilação, permeabilidade ou trabalho respiratório; escolha a conduta compatível com idade e estabilidade; e monitore a resposta."],
+["Pergunta que exige execução","diga qual técnica ou dispositivo, a posição, a fase respiratória, o princípio e o objetivo, citando a contraindicação relevante. Uma explicação correta pode perder ponto se não responder ao comando."],
+["Números para repetir em voz alta","percussão precisa de 25–35 Hz e a mão faz 1–8 Hz; descompressão brusca só após 1 ano; pré-termo é menos de 37 semanas; apneia é cerca de 20 segundos ou menor com repercussão; DBP pede 28 dias no critério clássico. O conhecimento é sua maior arma. ✨"]
+]]]
+];
+function renderLibrary(){
+ var c=$("libChips");c.innerHTML="";
+ function goTo(id){
+  return function(){
+   var el=$(id);
+   if(el)el.scrollIntoView({behavior:"auto",block:"start"});
+  };
+ }
+ PHASES.forEach(function(p,i){
+  var b=document.createElement("button");b.className="chip";b.type="button";
+  b.textContent=p.icon+" Fase "+(i+1);
+  b.setAttribute("aria-label","Ir para o resumo da fase "+(i+1)+": "+p.n);
+  b.onclick=goTo("lib-fase-"+(i+1));
+  c.appendChild(b);
+ });
+ var rb=document.createElement("button");rb.className="chip";rb.type="button";
+ rb.textContent="📖 Referências";
+ rb.onclick=goTo("libRefs");
+ c.appendChild(rb);
+ var list=$("libList");list.innerHTML="";
+ PHASES.forEach(function(p,i){
+  var d=document.createElement("article");d.className="lib-card";d.id="lib-fase-"+(i+1);
+  var html="<h4>"+(i+1)+". "+esc(p.tema)+" — "+esc(p.n)+"</h4>"
+   +'<p class="lib-villain">Vilão: <span class="dot" style="background:'+p.vcolor+'"></span> '+p.vicon+" "+esc(p.vilao)+" — "+esc(p.efeitoTxt)+"</p>"
+   +(p.boss?'<span class="lib-boss">'+p.bossIcon+" Chefão: "+esc(p.boss)+"</span>":"");
+  LIB[i].forEach(function(sec){
+   html+='<p class="lib-sec">'+esc(sec[0])+"</p><ul>";
+   sec[1].forEach(function(item){
+    html+="<li><b>"+esc(item[0])+":</b> "+esc(item[1])+"</li>";
+   });
+   html+="</ul>";
+  });
+  d.innerHTML=html;
+  list.appendChild(d);
+ });
+}
+function renderReview(){
+ var list=$("reviewList");list.innerHTML="";
+ if(!store.errors.length){list.innerHTML='<div class="lib-item"><b>Nenhum erro registrado ainda 🎉</b><span>Jogue uma fase: as perguntas que você errar aparecem aqui para revisar.</span></div>';return;}
+ store.errors.slice().reverse().forEach(function(e){
+  var d=document.createElement("div");d.className="lib-item";
+  d.innerHTML="<b>Fase "+(e.phase+1)+" — "+esc(e.q)+"</b><span>✅ Resposta certa: "+esc(e.right)+"</span><span>"+esc(e.explain)+"</span>";
+  list.appendChild(d);
+ });
+}
+$("mapBtn").onclick=function(){show("mapScreen");};
+$("libraryBtn").onclick=function(){renderLibrary();show("libraryScreen");};
+$("howBtn").onclick=function(){show("howScreen");};
+$("reviewBtn").onclick=function(){show("reviewScreen");};
+document.querySelectorAll("[data-home]").forEach(function(b){b.onclick=function(){show("homeScreen");};});
+$("resetProgressBtn").onclick=function(){store={stars:{},errors:[],totalO2:0};save();toast("Progresso apagado. Boa missão, heroína! 💗");show("homeScreen");};
+$("finalMapBtn").onclick=function(){show("mapScreen");};
+$("finalHomeBtn").onclick=function(){show("homeScreen");};
+var toastTimer=null,pendingToast=null;
+/* nome do vilão de cada fase nos avisos, com concordância de gênero */
+var VILAO_FEM={"Imaturidade":1,"Tensão Superficial":1,"Pausa Respiratória":1,"Resistência Vascular":1,"Fístula Traqueoesofágica":1};
+function vilaoNeutralizado(ph){return ph.vilao+(VILAO_FEM[ph.vilao]?" neutralizada":" neutralizado");}
+function vilaoDele(ph){return VILAO_FEM[ph.vilao]?"dela":"dele";}
+function hideToast(){
+ /* cancela o aviso na hora, sem esmaecer por cima da pergunta */
+ var t=$("powerToast");t.style.transition="none";t.classList.remove("on");
+ void t.offsetWidth;t.style.transition="";clearTimeout(toastTimer);pendingToast=null;
+}
+function toast(msg){
+ /* com pergunta ou resultado aberto, guarda o aviso para mostrar só ao
+    voltar ao jogo — nada cobrindo a explicação que ela está lendo */
+ if($("quizModal").classList.contains("on")||$("resultModal").classList.contains("on")){pendingToast=msg;return;}
+ var t=$("powerToast");t.style.transition="";t.textContent=msg;
+ t.style.top=(G&&G.p.boss&&$("gameScreen").classList.contains("on"))?"252px":"212px";
+ t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},2600);
+}
+
+/* ============ MOTOR DO JOGO ============ */
+var cv=$("game"),ctx=cv.getContext("2d");
+var W=960,H=540,WORLD=4600,GROUND=452;
+function fitCanvas(){
+ var box=document.querySelector(".canvas-box");
+ var bw=box.clientWidth||960,bh=box.clientHeight||540,aspect=bw/Math.max(1,bh);
+ if(aspect<1.25){W=640;H=Math.min(1020,Math.max(640,Math.round(640/aspect)));}
+ else{W=960;H=540;}
+ GROUND=H-88;cv.width=W;cv.height=H;
+}
+var G=null,keys={left:false,right:false},pad={left:false,right:false},raf=null,lastT=0;
+function buildLevel(idx){
+ /* Dificuldade no padrão justo do BioQuest (medido nas 12 fases dos dois
+    jogos): fase de 4600px (BioQuest: 4500–5000), 6 monstros por fase
+    (5 formas do vilão + forma maior), buracos de 80px (BioQuest: 60–100) e cada
+    cristal num bolsão livre — patrulha mais perto a 150px e borda do
+    buraco a 170px, nunca cristal espremido entre buraco e monstro.
+    Cair no buraco perde um coração e volta para o último chão firme. */
+ var gaps=[[800,880],[1450,1530],[2100,2180],[2750,2830],[3400,3480],[3900,3980]];
+ var plats=[],start=-60;
+ gaps.forEach(function(g){plats.push({x:start,y:GROUND,w:g[0]-start,h:140,ground:true});start=g[1];});
+ plats.push({x:start,y:GROUND,w:WORLD+200-start,h:140,ground:true});
+ var xs=[300,740,1180,1620,2060,2500,2940,3380,3820];
+ xs.forEach(function(x,i){plats.push({x:x,y:GROUND-108-(i%3)*48,w:260,h:32,collapse:PHASES[idx].efeito==="collapse",gone:0});});
+ /* Poucas bolhas de O₂, bem espaçadas: 12 por fase, sem poluir o cenário */
+ var o2=[];for(var i=0;i<12;i++)o2.push({x:270+i*360,y:GROUND-96-((i*47)%110),got:false,r:23,phase:i*1.7});
+ /* Várias formas simples do vilão, da cor da fase patrulhando trechos de 160px
+    entre os cristais (BioQuest: patrulhas de 90–220px), além do
+    vilão/chefão da fase: em cima neutraliza, de lado machuca. */
+ var minionSpots=[[550,710],[1200,1360],[1850,2010],[2500,2660],[3150,3310]];
+ var minions=minionSpots.map(function(sp,i){
+  /* velocidade sobe ao longo da fase e das fases, como no BioQuest
+     (60–126px/s): aqui 55–83 na fase 1 até 77–105 na fase 12 */
+  return {x:(sp[0]+sp[1])/2,dir:i%2?-1:1,min:sp[0],max:sp[1],speed:55+i*7+idx*2,alive:true,phase:i*1.9,size:74};
+ });
+ var crystalXs=[400,1050,1700,2350,3000,3650,4150];
+ var crystals=crystalXs.map(function(x,c){return {x:x,y:GROUND-78,done:false,bob:c*1.3};});
+ /* zonas de efeito sobre as patrulhas 2–5, longe dos cristais e fora do
+    primeiro encontro (vilão + forma menor + lentidão empilhados no início) */
+ var zones=[{x:1180,w:200},{x:1830,w:200},{x:2480,w:200},{x:3130,w:200}];
+ return {plats:plats,gaps:gaps,o2:o2,crystals:crystals,zones:zones,minions:minions,portalX:WORLD-240};
+}
+function startPhase(idx){
+ keys.left=keys.right=false;pad.left=pad.right=false;
+ $("quizModal").classList.remove("on");$("resultModal").classList.remove("on");
+ show("gameScreen");
+ /* nome da fase e barra do chefão ANTES de medir o canvas, para a área do
+    jogo já nascer no tamanho final (sem encolher depois) */
+ $("hudPhase").textContent=PHASES[idx].icon+" Fase "+(idx+1)+" — "+PHASES[idx].n;
+ var bb=$("bossBar");
+ if(PHASES[idx].boss){bb.classList.add("on");$("bossName").textContent=PHASES[idx].bossIcon+" "+PHASES[idx].boss;}
+ else bb.classList.remove("on");
+ fitCanvas();
+ var bank=shuffle(BANK[idx].map(function(s,i){return i;})).slice(0,7);
+ var lvl=buildLevel(idx);
+ G={idx:idx,p:PHASES[idx],lvl:lvl,questions:bank,qDone:0,correct:0,answers:[],streak:0,wrong:[],
+    hearts:3,o2:0,score:0,px:90,py:GROUND-96,vx:0,vy:0,face:1,onGround:true,jumps:0,
+    cam:0,t:0,paused:false,over:false,shield:0,invincible:0,magnet:0,freezeVillain:0,frozen:0,
+    villainX:Math.min(560,W-(PHASES[idx].boss?100:68)),villainDir:1,villainHP:PHASES[idx].boss?7:5,villainMax:PHASES[idx].boss?7:5,villainAlive:true,dodge:0,dodgeCool:0,lastMove:0,superUsed:false,
+    projectiles:[],particles:[],floaters:[],hurtCool:0,celebrate:0,safeX:90,started:Date.now()};
+ updateHUD();
+ toast(PHASES[idx].vicon+" "+PHASES[idx].efeitoTxt);
+ cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(loop);
+}
+function updateHUD(){
+ if(!G)return;
+ $("hudHearts").textContent="❤️".repeat(Math.max(0,G.hearts))+"🖤".repeat(Math.max(0,3-G.hearts));
+ $("hudScore").textContent="🏆 "+G.score+" pontos";
+ $("hudO2").textContent="🫁 O₂ "+G.o2;
+ $("hudQuiz").textContent="💎 Perguntas "+G.qDone+"/7 • ✔ "+G.correct+(G.correct===1?" acerto":" acertos");
+ if(G.p.boss)$("bossFill").style.width=Math.max(0,G.villainHP/G.villainMax*100)+"%";
+}
+$("exitBtn").onclick=function(){keys.left=keys.right=false;pad.left=pad.right=false;if(G)G.over=true;cancelAnimationFrame(raf);show("mapScreen");};
+
+function loop(now){
+ if(!G||G.over)return;
+ /* agenda o próximo quadro ANTES de atualizar/desenhar: se um desenho
+    falhar num quadro, o jogo não trava nem some com todo mundo */
+ raf=requestAnimationFrame(loop);
+ var dt=Math.min(.033,(now-lastT)/1000);lastT=now;
+ if(!G.paused){try{step(dt);draw();}catch(e){if(window.console)console.error(e);}}
+}
+function inZone(x){return G.lvl.zones.some(function(z){return x>z.x&&x<z.x+z.w;});}
+/* altura do pulinho do vilão ao atravessar um buraco do chão */
+function liftAt(x){
+ var lift=0;
+ G.lvl.gaps.forEach(function(g){
+  if(x>g[0]-30&&x<g[1]+30)
+   lift=Math.max(lift,Math.sin((x-(g[0]-30))/((g[1]+30)-(g[0]-30))*Math.PI)*58);
+ });
+ return lift;
+}
+function villainLift(){return liftAt(G.villainX);}
+function floater(x,y,txt,color){G.floaters.push({x:x,y:y,txt:txt,color:color,life:1.15,max:1.15});}
+/* aviso de poder sem texto e sem fundo: só o símbolo pequeno perto da
+   personagem, aparecendo e ficando transparente até sumir. Como o jogo
+   pausa na pergunta, o símbolo só aparece ao voltar ao jogo — nunca
+   por cima da pergunta. */
+function powerIcons(icons){
+ var gap=icons.length>3?36:44;
+ icons.forEach(function(icon,i){
+  var dx=(i-(icons.length-1)/2)*gap;
+  var dy=-16-(i%2)*10;
+  G.floaters.push({x:G.px+dx,dx:dx,y:G.py+dy,dy:dy,txt:icon,icon:true,
+   life:1.35,max:1.35,delay:i*.12});
+ });
+}
+/* encostou de verdade? O corpo desenhado dela (cabeça, jaleco e sapatos,
+   sem a aura nem os brilhinhos) contra o círculo desenhado do item — o
+   halo e os anéis em volta do cristal e da bolha de O₂ NÃO contam como
+   toque. Mesmas proporções do drawHero (hs) e raio nominal do desenho. */
+function bodyTouch(cx,cy,r){
+ var hs=W<700?2.08:1.6,halfW=16*hs,top=G.py+96-77*hs,bottom=G.py+96;
+ var nx=Math.max(G.px-halfW,Math.min(cx,G.px+halfW));
+ var ny=Math.max(top,Math.min(cy,bottom));
+ return Math.hypot(cx-nx,cy-ny)<=r;
+}
+/* encostou no monstro? "stomp" = caiu em cima pulando; "side" = pegou de lado */
+function monsterHit(x,size){
+ var top=GROUND-liftAt(x)-size,feet=G.py+96;
+ if(Math.abs(G.px-x)>=(size/2+26)||feet<=top+6)return null;
+ if(G.vy>110&&feet<top+46)return "stomp";
+ if(feet>top+16)return "side";
+ return null;
+}
+function sideHit(msg){
+ if(G.shield>0){G.hurtCool=1;powerIcons(["🛡️"]);sfx("crystal");}
+ else if(G.invincible>0)G.hurtCool=.5;
+ else hurt(msg,10);
+}
+function step(dt){
+ if(!G||G.over)return;
+ var prevPx=G.px;
+ G.t+=dt;
+ pollGamepad();
+ var speed=300;
+ if(G.p.efeito==="slow"&&inZone(G.px)&&G.py>GROUND-140)speed=150;
+ if(G.frozen>0){G.frozen-=dt;speed=0;}
+ if(G.p.efeito==="freeze"&&Math.floor(G.t)%9===0&&G.t%1<dt&&G.shield<=0&&G.invincible<=0){G.frozen=1.4;toast("🌙 Pausa Respiratória! Você ficou paralisada… respire!");}
+ if(G.p.efeito==="push"&&inZone(G.px))G.px-=130*dt;
+ var move=((keys.right||pad.right)?1:0)-((keys.left||pad.left)?1:0);
+ if(move!==0)G.face=move;
+ /* 💨 esquiva rápida: correr para o outro lado com o vilão perto dá um
+    impulso de velocidade, sem botão novo (plano dos 14 poderes) */
+ if(G.dodge>0){G.dodge-=dt;if(speed>0)speed*=1.55;}
+ if(G.dodgeCool>0)G.dodgeCool-=dt;
+ if(move!==0&&G.lastMove!==0&&move!==G.lastMove&&G.dodgeCool<=0&&speed>0){
+  var nearFoe=(G.villainAlive&&Math.abs(G.villainX-G.px)<200)||
+   G.lvl.minions.some(function(m){return m.alive&&Math.abs(m.x-G.px)<190;});
+  if(nearFoe){G.dodge=.35;G.dodgeCool=2;powerIcons(["💨"]);burst(G.px,G.py+80,"#cfefff",10);}
+ }
+ if(move!==0)G.lastMove=move;
+ G.vx=move*speed;
+ G.vy+=1500*dt;if(G.vy>900)G.vy=900;
+ G.px+=G.vx*dt;G.py+=G.vy*dt;
+ if(G.px<30)G.px=30;if(G.px>WORLD-60)G.px=WORLD-60;
+ G.onGround=false;
+ G.lvl.plats.forEach(function(pl){
+  if(pl.gone>0){pl.gone-=dt;return;}
+  if(G.px+26>pl.x&&G.px-26<pl.x+pl.w&&G.py+96>=pl.y&&G.py+96<=pl.y+34&&G.vy>=0){
+   G.py=pl.y-96;G.vy=0;G.onGround=true;G.jumps=0;
+   /* ponto de retorno só com os dois pezinhos no chão firme, longe da
+      borda do buraco — senão ela renasce dentro do buraco e cai de novo */
+   if(pl.ground&&G.px-36>=pl.x&&G.px+36<=pl.x+pl.w)G.safeX=G.px;
+   if(pl.collapse&&!pl.ground){pl.stand=(pl.stand||0)+dt;if(pl.stand>.9){pl.gone=2.6;pl.stand=0;toast("🫧 A plataforma colapsou! Pule!");}}
+  }else if(pl.collapse)pl.stand=0;
+ });
+ if(G.py>GROUND+90){hurt("🕳️ Você caiu no buraco!");if(!G.over){G.px=G.safeX;prevPx=G.px;G.py=GROUND-96;G.vx=0;G.vy=0;}}
+ if(G.onGround)G.airFromGround=false;
+ /* O2 + ímã */
+ G.lvl.o2.forEach(function(o){
+  if(o.got)return;
+  var oy=o.y+Math.sin(G.t*2.6+o.phase)*9; /* mesma flutuação do desenho */
+  var dx=(G.px)-o.x,dy=(G.py+44)-oy,d=Math.hypot(dx,dy);
+  if(G.magnet>0&&d<230&&d>4){o.x+=dx/d*340*dt;o.y+=dy/d*340*dt;oy=o.y+Math.sin(G.t*2.6+o.phase)*9;}
+  /* coleta só quando o corpo encosta na bolha azul desenhada (raio 23),
+     nem de longe pelo halo, nem precisando atravessar a bolha: vale
+     encostar com a cabeça, o jaleco ou os sapatos */
+  if(bodyTouch(o.x,oy,o.r)){o.got=true;G.o2++;G.score+=10;sfx("o2");burst(o.x,oy,"#7fe7ff",8);updateHUD();}
+ });
+ /* cristais: a pergunta abre só quando ela encosta de verdade no
+    círculo rosa desenhado (raio 41, na mesma posição balançando do
+    desenho; halo e anéis não contam). Antes era uma coluna vertical:
+    passar na mesma direção horizontal, mesmo voando bem acima dele
+    numa plataforma, já abria. Exceção para ninguém perder um cristal:
+    saltar do chão por cima dele (simples ou duplo) e cruzar bem em
+    cima do centro do círculo também abre — mas voar alto a partir de
+    uma plataforma, não: aí só abre encostando de verdade. */
+ G.lvl.crystals.forEach(function(c){
+  if(c.done||G.paused||G.over)return;
+  var cx=c.x+Math.sin(G.t*2.1+c.bob)*6,cy=c.y+Math.sin(G.t*2.4+c.bob)*9;
+  var crossed=(prevPx-cx)*(G.px-cx)<=0&&prevPx!==G.px;
+  var jumpOver=crossed&&!G.onGround&&G.airFromGround&&(G.py+96)<cy-41;
+  if(bodyTouch(cx,cy,41)||jumpOver){c.done=true;openQuiz(c);}
+ });
+ /* vilão / chefão + várias formas do vilão patrulhando trechos do caminho,
+    como no BioQuest. O vilão começa visível logo no início da fase. */
+ if(G.freezeVillain>0)G.freezeVillain-=dt;
+ else{
+  if(G.villainAlive){
+   var vs=G.p.boss?80:65;
+   G.villainX+=G.villainDir*vs*dt;
+   /* no comecinho ele patrulha um trecho curto e INTEIRO visível na tela
+      (chefão grande não pode nascer cortado na borda do celular);
+      quando você avança, ele passa a patrulhar a fase inteira */
+   var vSize0=G.p.boss?160:108;
+   var earlyMax=Math.max(430,Math.min(605,W-vSize0/2-14));
+   var vMin=G.px<350?Math.min(505,earlyMax-80):360,vMax=G.px<350?earlyMax:WORLD-430;
+   if(G.villainX<=vMin)G.villainDir=1;
+   if(G.villainX>=vMax)G.villainDir=-1;
+  }
+  G.lvl.minions.forEach(function(m){
+   if(!m.alive)return;
+   m.x+=m.dir*m.speed*dt;
+   if(m.x<=m.min)m.dir=1;
+   if(m.x>=m.max)m.dir=-1;
+  });
+ }
+ var vSize=G.p.boss?160:108;
+ if(G.hurtCool>0)G.hurtCool-=dt;
+ /* pular em cima neutraliza; encostar de lado tira coração e 10 pontos,
+    com invencibilidade breve piscando para escapar */
+ var acted=false;
+ G.lvl.minions.forEach(function(m){
+  if(acted||!m.alive)return;
+  var hit=monsterHit(m.x,m.size);
+  if(hit==="stomp"){
+   acted=true;m.alive=false;G.score+=50;
+   G.vy=-640;G.jumps=1;G.onGround=false;G.invincible=Math.max(G.invincible,.7);
+   burst(m.x,GROUND-liftAt(m.x)-38,G.p.vcolor,20);
+   floater(m.x,GROUND-liftAt(m.x)-m.size-16,"+50","#ffd166");
+   sfx("crystal");toast("💥 "+vilaoNeutralizado(G.p)+"! +50 pontos");updateHUD();
+  }else if(hit==="side"&&G.hurtCool<=0){
+   acted=true;
+   sideHit(G.p.vicon+" "+G.p.vilao+" te pegou de lado! Pule em cima "+vilaoDele(G.p)+"!");
+  }
+ });
+ if(!acted&&G.villainAlive){
+  var vHit=monsterHit(G.villainX,vSize);
+  if(vHit==="stomp"){
+   G.villainHP=Math.max(0,G.villainHP-1);
+   G.vy=-680;G.jumps=1;G.onGround=false;G.invincible=Math.max(G.invincible,.9);
+   burst(G.villainX,GROUND-villainLift()-vSize/2,G.p.vcolor,24);
+   floater(G.villainX,GROUND-villainLift()-vSize-20,"💥","#ffd166");
+   sfx("crystal");
+   if(G.villainHP<=0){
+    G.villainAlive=false;G.score+=100;
+    burst(G.villainX,GROUND-villainLift()-60,"#ffc21c",42);
+    toast("🏆 "+vilaoNeutralizado(G.p)+"! +100 pontos");
+   }else toast("💥 Você pulou em "+G.p.vilao+"! Energia "+vilaoDele(G.p)+": "+G.villainHP+"/"+G.villainMax);
+   updateHUD();
+  }else if(vHit==="side"&&G.hurtCool<=0){
+   sideHit(G.p.vicon+" "+G.p.vilao+" te atingiu! Pule em cima "+vilaoDele(G.p)+" ou corra para o outro lado!");
+  }
+ }
+ if(G.p.efeito==="hurt"&&inZone(G.px)&&G.py>GROUND-140&&G.hurtCool<=0&&G.shield<=0&&G.invincible<=0)
+  hurt("🔥 Zona inflamada! Saia daí, heroína!");
+ if(G.shield>0)G.shield-=dt;
+ if(G.invincible>0)G.invincible-=dt;
+ if(G.magnet>0)G.magnet-=dt;
+ /* projéteis (bolhas / raio) */
+ G.projectiles=G.projectiles.filter(function(pr){
+  pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.life-=dt;
+  if(G.villainAlive&&Math.abs(pr.x-G.villainX)<80&&Math.abs(pr.y-(GROUND-villainLift()-vSize/2))<110){
+   burst(pr.x,pr.y,pr.color,18);return false;
+  }
+  var killed=false;
+  G.lvl.minions.forEach(function(m){
+   if(killed||!m.alive)return;
+   if(Math.abs(pr.x-m.x)<56&&Math.abs(pr.y-(GROUND-liftAt(m.x)-m.size/2))<80){
+    killed=true;m.alive=false;G.score+=50;
+    burst(m.x,GROUND-liftAt(m.x)-38,G.p.vcolor,20);
+    floater(m.x,GROUND-liftAt(m.x)-m.size-16,"+50","#ffd166");
+    updateHUD();
+   }
+  });
+  if(killed)return false;
+  return pr.life>0;
+ });
+ G.floaters=G.floaters.filter(function(f){
+  if(f.delay>0){f.delay-=dt;return true;}
+  if(f.icon){f.x=G.px+f.dx;f.dy-=34*dt;f.y=G.py+f.dy;}
+  else f.y-=48*dt;
+  f.life-=dt;return f.life>0;
+ });
+ G.particles=G.particles.filter(function(pt){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=300*dt;pt.life-=dt;return pt.life>0;});
+ /* portal */
+ if(G.px>G.lvl.portalX-30){
+  if(G.correct>=5)finishPhase(true);
+  else if(G.qDone>=7)finishPhase(false);
+  else{G.px=G.lvl.portalX-90;var falta=5-G.correct;
+   toast("⭐ O portal de estrela abre com 5 acertos — "+(falta===1?"falta 1 acerto":"faltam "+falta+" acertos")+". Volte um pouco para pegar os cristais 💎 que ficaram para trás!");}
+ }
+ G.cam=Math.max(0,Math.min(WORLD-W,G.px-W*0.38));
+}
+function hurt(msg,points){
+ if(!G||G.over)return;
+ if(points){var lost=Math.min(points,G.score);G.score-=lost;if(lost>0)floater(G.px,G.py-16,"-"+lost,"#ff5f8f");}
+ G.hearts--;G.hurtCool=1.6;G.invincible=1.6;sfx("hurt");updateHUD();
+ toast(msg+" "+(G.hearts<=0?"Sem corações!":G.hearts===1?"Resta 1 coração!":"Restam "+G.hearts+" corações!"));
+ if(G.hearts<=0)finishPhase(false);
+}
+function jump(){
+ if(!G||G.paused||G.over)return;
+ if(G.frozen>0)return;
+ if(G.onGround){G.vy=-760;G.jumps=1;G.onGround=false;G.airFromGround=(G.py+96>=GROUND-2);sfx("jump");}
+ else if(G.jumps===1){G.vy=-680;G.jumps=2;sfx("jump");burst(G.px,G.py+96,"#ffd3e8",10);powerIcons(["🦘"]);}
+}
+function burst(x,y,color,n){for(var i=0;i<n;i++)G.particles.push({x:x,y:y,vx:(Math.random()-.5)*340,vy:-Math.random()*300,life:.7,color:color});}
+
+/* ============ DESENHO ============ */
+/* ============ CENÁRIOS: 12 mundos em camadas, cada um com identidade própria ============
+   Fundo distante (parallax lento) + camada do meio + detalhes perto do chão,
+   tudo desenhado no código. Nada de fundo liso repetido. */
+function rnd(i,s){var x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);}
+function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();}
+function ell(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fillStyle=fill;ctx.fill();}
+function rrFill(x,y,w,h,r,fill){ctx.fillStyle=fill;roundRect(x,y,w,h,r);ctx.fill();}
+function strokePath(pts,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+function tiles(spacing,factor,fn){var off=(G.cam*factor)%spacing;for(var k=-1;k<=Math.ceil(W/spacing)+1;k++)fn(k*spacing-off,k);}
+function stars(n,color,maxY){for(var i=0;i<n;i++){var x=((i*149-G.cam*.12)%(W+40)+W+40)%(W+40)-20,y=24+rnd(i,7)*maxY,r=1.4+rnd(i,8)*2.6;ctx.globalAlpha=.45+rnd(i,9)*.55;circ(x,y,r,color);}ctx.globalAlpha=1;}
+function sparkles(n,color){for(var i=0;i<n;i++){var x=((i*211-G.cam*.3)%(W+60)+W+60)%(W+60)-30,y=60+rnd(i,21)*Math.max(160,H-280),r=4+rnd(i,22)*5;ctx.save();ctx.translate(x,y);ctx.rotate(G.t*.6+i);ctx.fillStyle=color;ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*.32,-r*.32);ctx.lineTo(r,0);ctx.lineTo(r*.32,r*.32);ctx.lineTo(0,r);ctx.lineTo(-r*.32,r*.32);ctx.lineTo(-r,0);ctx.lineTo(-r*.32,-r*.32);ctx.closePath();ctx.fill();ctx.restore();}ctx.globalAlpha=1;}
+function incubator(x,y,s,glass,blanket){
+ /* incubadora: cúpula de vidro, colchão, cobertinha e base com rodinhas */
+ rrFill(x-62*s,y-58*s,124*s,66*s,30*s,glass);
+ ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3*s;roundRect(x-62*s,y-58*s,124*s,66*s,30*s);ctx.stroke();
+ ell(x-14*s,y-16*s,34*s,15*s,blanket);circ(x+30*s,y-24*s,13*s,"#ffd9c2");
+ rrFill(x-70*s,y+6*s,140*s,16*s,7*s,"rgba(255,255,255,.92)");
+ rrFill(x-46*s,y+22*s,14*s,34*s,5*s,"rgba(90,140,170,.9)");rrFill(x+32*s,y+22*s,14*s,34*s,5*s,"rgba(90,140,170,.9)");
+ circ(x-39*s,y+62*s,9*s,"rgba(50,80,105,.95)");circ(x+39*s,y+62*s,9*s,"rgba(50,80,105,.95)");
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=5*s;ctx.beginPath();ctx.arc(x-34*s,y-34*s,20*s,Math.PI*1.05,Math.PI*1.55);ctx.stroke();
+}
+function monitor(x,y,s,line){
+ rrFill(x-46*s,y-34*s,92*s,64*s,10*s,"rgba(18,38,58,.92)");
+ ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=3*s;roundRect(x-46*s,y-34*s,92*s,64*s,10*s);ctx.stroke();
+ var pts=[];for(var i=0;i<=8;i++)pts.push([x-38*s+i*9.5*s,y+((i%4===2)?-16:(i%2?6:0))*s]);
+ strokePath(pts,line,3.5*s);circ(x+34*s,y-22*s,5*s,"#ff5f8f");
+}
+function alveoliCluster(x,y,s,c1,c2){
+ var pts=[[0,0,34],[-38,14,26],[38,12,28],[-20,-28,24],[24,-30,22],[0,34,26],[-52,-16,18],[54,-18,19]];
+ pts.forEach(function(q,i){circ(x+q[0]*s,y+q[1]*s,q[2]*s,i%2?c2:c1);
+  ctx.strokeStyle="rgba(150,40,90,.35)";ctx.lineWidth=2.5*s;ctx.beginPath();ctx.arc(x+q[0]*s,y+q[1]*s,q[2]*s,0,7);ctx.stroke();
+  circ(x+(q[0]-q[2]*.35)*s,y+(q[1]-q[2]*.4)*s,q[2]*.28*s,"rgba(255,255,255,.55)");});
+}
+function branch(x,y,len,ang,w,depth,color,endColor){
+ if(depth<=0||w<2){circ(x,y,Math.max(5,w*1.6),endColor||"rgba(255,179,205,.85)");return;}
+ var x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;
+ strokePath([[x,y],[x2,y2]],color,w);
+ branch(x2,y2,len*.78,ang-.48,w*.68,depth-1,color,endColor);
+ branch(x2,y2,len*.78,ang+.42,w*.68,depth-1,color,endColor);
+}
+function flame(x,y,s,c1,c2){
+ ctx.beginPath();ctx.moveTo(x,y);
+ ctx.bezierCurveTo(x-26*s,y-34*s,x-10*s,y-70*s,x+4*s,y-104*s);
+ ctx.bezierCurveTo(x+12*s,y-72*s,x+30*s,y-52*s,x+24*s,y-22*s);
+ ctx.bezierCurveTo(x+18*s,y+2*s,x-16*s,y+4*s,x,y);
+ ctx.fillStyle=c1;ctx.fill();
+ ctx.beginPath();ctx.moveTo(x,y-4*s);
+ ctx.bezierCurveTo(x-13*s,y-24*s,x-4*s,y-44*s,x+4*s,y-62*s);
+ ctx.bezierCurveTo(x+10*s,y-40*s,x+16*s,y-28*s,x+12*s,y-12*s);
+ ctx.bezierCurveTo(x+8*s,y+1*s,x-8*s,y+1*s,x,y-4*s);
+ ctx.fillStyle=c2;ctx.fill();
+}
+/* --- peças reutilizáveis dos cenários --- */
+function glow(x,y,r,rgba){var g=ctx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,rgba);g.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+function cloud(x,y,s,fill){ell(x,y,58*s,24*s,fill);ell(x-38*s,y+8*s,40*s,18*s,fill);ell(x+42*s,y+8*s,44*s,19*s,fill);ell(x+4*s,y-14*s,38*s,20*s,fill);}
+function bubble(x,y,r,stroke){circ(x,y,r,"rgba(235,250,255,.42)");ctx.strokeStyle=stroke||"rgba(255,255,255,.92)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();circ(x-r*.36,y-r*.4,r*.24,"rgba(255,255,255,.9)");}
+function leaf(x,y,s,ang,fill){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(26*s,-16*s,52*s,0);ctx.quadraticCurveTo(26*s,16*s,0,0);ctx.fillStyle=fill;ctx.fill();strokePath([[2*s,0],[48*s,0]],"rgba(255,255,255,.5)",2);ctx.restore();}
+function tube(pts,w,outer,inner){strokePath(pts,outer,w);if(inner)strokePath(pts,inner,Math.max(3,w*.52));}
+function blob(x,y,s,fill){circ(x,y,26*s,fill);circ(x-24*s,y+8*s,18*s,fill);circ(x+25*s,y+9*s,19*s,fill);circ(x+2*s,y-14*s,17*s,fill);circ(x-9*s,y-10*s,6*s,"rgba(255,255,255,.55)");}
+function fog(y,alpha,color){for(var m=0;m<5;m++)ell(((m*300-G.cam*.2)%(W+360)+W+360)%(W+360)-180,y+m*46,210,26,color.replace("A",alpha));}
+function moon(x,y,r,fill,shadow){circ(x,y,r,fill);if(shadow)circ(x-r*.42,y-r*.28,r*.86,shadow);circ(x+r*.3,y+r*.34,r*.14,"rgba(150,160,190,.45)");}
+function crib(x,y,s,blanket){
+ rrFill(x-58*s,y-8*s,116*s,20*s,8*s,"rgba(255,255,255,.95)");
+ ell(x-8*s,y-14*s,40*s,15*s,blanket);circ(x+36*s,y-22*s,13*s,"#ffd9c2");
+ ctx.strokeStyle="rgba(90,150,180,.95)";ctx.lineWidth=4.5*s;
+ for(var i=0;i<7;i++){ctx.beginPath();ctx.moveTo(x+(-52+i*17)*s,y-34*s);ctx.lineTo(x+(-52+i*17)*s,y+8*s);ctx.stroke();}
+ ctx.beginPath();ctx.moveTo(x-58*s,y-34*s);ctx.lineTo(x+58*s,y-34*s);ctx.stroke();
+ rrFill(x-50*s,y+12*s,10*s,34*s,4*s,"rgba(90,150,180,.9)");rrFill(x+40*s,y+12*s,10*s,34*s,4*s,"rgba(90,150,180,.9)");
+}
+function capsule(x,y,s,glass,blanket){
+ ctx.beginPath();ctx.ellipse(x,y,52*s,82*s,0,0,7);ctx.fillStyle=glass;ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4*s;ctx.stroke();
+ ell(x,y+30*s,34*s,20*s,blanket);circ(x+16*s,y+8*s,14*s,"#ffd9c2");
+ circ(x-30*s,y-34*s,7*s,"#ff8fab");circ(x+32*s,y-20*s,6*s,"#7fe7ff");
+ ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=5*s;
+ ctx.beginPath();ctx.arc(x-18*s,y-26*s,34*s,Math.PI*.9,Math.PI*1.5);ctx.stroke();
+ rrFill(x-34*s,y+82*s,68*s,12*s,6*s,"rgba(200,205,225,.95)");
+}
+function island(x,y,s,top,rock){
+ ell(x,y,120*s,26*s,top);
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3.5*s;
+ ctx.beginPath();ctx.ellipse(x,y,120*s,26*s,0,0,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x-112*s,y+8*s);ctx.lineTo(x-40*s,y+74*s);ctx.lineTo(x+6*s,y+104*s);
+ ctx.lineTo(x+52*s,y+66*s);ctx.lineTo(x+112*s,y+8*s);ctx.closePath();ctx.fillStyle=rock;ctx.fill();
+ ell(x-30*s,y-6*s,44*s,13*s,"rgba(255,255,255,.35)");
+}
+function spiral(x,y,r,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();
+ for(var a=0;a<Math.PI*5;a+=.22){var rr=r*a/(Math.PI*5),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+  if(a===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();}
+function plaque(x,y,text){ctx.font="900 17px Nunito,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ var w=ctx.measureText(text).width+26;ctx.fillStyle="rgba(30,8,40,.72)";roundRect(x-w/2,y-16,w,32,16);ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=2;roundRect(x-w/2,y-16,w,32,16);ctx.stroke();
+ ctx.fillStyle="#fff";ctx.fillText(text,x,y+1);ctx.textBaseline="alphabetic";}
+function twisted(x,y,len,ang,w,depth,color){
+ if(depth<=0||w<2){circ(x,y,6,"rgba(255,140,60,.85)");return;}
+ var mx=x+Math.cos(ang+.35)*len*.55,my=y+Math.sin(ang+.35)*len*.55;
+ var x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;
+ ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(mx,my,x2,y2);ctx.stroke();
+ twisted(x2,y2,len*.74,ang-.62,w*.66,depth-1,color);
+ twisted(x2,y2,len*.7,ang+.5,w*.62,depth-1,color);
+}
+function dome(x,y,rx,ry,fill,stroke){
+ ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,Math.PI,0);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+ ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke();
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=6;
+ ctx.beginPath();ctx.ellipse(x,y,rx*.72,ry*.78,0,Math.PI*1.12,Math.PI*1.48);ctx.stroke();
+}
+function airwayTree(x,y,s,bark,leafFill,endColor){
+ branch(x,y,118*s,-Math.PI/2,24*s,4,bark,endColor);
+ for(var i=0;i<7;i++)leaf(x+(-120+i*40)*s,y-(150+((i*53)%90))*s,1.15*s,-.7+i*.32,leafFill);
+}
+function drawScene(p,cam){
+ var idx=G.idx,gy=GROUND,u=Math.min(1.65,Math.max(1,H/600));
+ ctx.save();
+ if(idx===0){ /* 1 Portal da Neonatologia — azul-bebê, branco, amarelo-claro, verde-água */
+  glow(W*.5,gy*.42,330,"rgba(255,226,150,.55)");
+  tiles(420,.13,function(x){
+   rrFill(x+40,86,300,gy-110,34,"rgba(255,255,255,.42)");
+   for(var i=0;i<3;i++)rrFill(x+76+i*92,128,58,96,28,"rgba(168,220,245,.75)");
+   circ(x+190,104,24,"rgba(255,255,255,.95)");
+   rrFill(x+184,88,12,32,5,"#3f9e8f");rrFill(x+174,98,32,12,5,"#3f9e8f");
+  });
+  tiles(340,.24,function(x,k){cloud(x+150,78+(k%2)*54,1.05,"rgba(255,255,255,.88)");});
+  tiles(780,.36,function(x){ /* portal brilhante em formato de incubadora futurista */
+   var cx=x+390;
+   glow(cx,gy-150*u,210*u,"rgba(255,230,160,.6)");
+   dome(cx,gy-6,190*u,300*u,"rgba(220,246,255,.42)","rgba(255,255,255,.95)");
+   ctx.strokeStyle="rgba(242,201,76,.95)";ctx.lineWidth=9;
+   ctx.beginPath();ctx.ellipse(cx,gy-6,168*u,276*u,0,Math.PI,0);ctx.stroke();
+   ctx.strokeStyle="rgba(63,158,143,.8)";ctx.lineWidth=5;
+   ctx.beginPath();ctx.ellipse(cx,gy-6,146*u,252*u,0,Math.PI,0);ctx.stroke();
+   circ(cx-96*u,gy-118*u,30*u,"rgba(255,255,255,.5)");circ(cx+96*u,gy-118*u,30*u,"rgba(255,255,255,.5)");
+   ctx.strokeStyle="rgba(90,160,190,.9)";ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(cx-96*u,gy-118*u,30*u,0,7);ctx.stroke();
+   ctx.beginPath();ctx.arc(cx+96*u,gy-118*u,30*u,0,7);ctx.stroke();
+   ell(cx,gy-46*u,86*u,26*u,"rgba(255,214,232,.9)");circ(cx+58*u,gy-66*u,20*u,"#ffd9c2");
+   rrFill(cx-210*u,gy-14*u,420*u,22*u,11*u,"rgba(255,255,255,.95)");
+   monitor(cx,gy-212*u,.95*u,"#2fbf9a");
+  });
+  tiles(470,.52,function(x,k){
+   monitor(x+96,gy*.3+(k%2)*30,1.0*u,"#2fbf9a");
+   crib(x+310,gy-64*u,1.25*u,k%2?"#aee9ff":"#ffd6e8");
+  });
+  tiles(260,.44,function(x){
+   strokePath([[x+130,56],[x+130,gy*.34]],"rgba(90,150,180,.55)",5);
+   glow(x+130,gy*.4,74,"rgba(255,232,170,.75)");
+   ell(x+130,gy*.38,46,20,"rgba(255,244,200,.96)");
+  });
+  tiles(200,.62,function(x,k){bubble(x+90,120+rnd(k,4)*Math.max(160,gy-300),13+rnd(k,5)*12);});
+  sparkles(8,"#ffffff");
+ }else if(idx===1){ /* 2 Floresta Brônquica — esmeralda, limão, turquesa, bege rosado, amarelo */
+  glow(W*.78,96,170,"rgba(220,255,200,.5)");circ(W*.78,96,46,"rgba(245,255,220,.9)");
+  tiles(560,.15,function(x){airwayTree(x+260,gy+26,1.25*u,"rgba(10,80,64,.5)","rgba(64,200,190,.34)");});
+  fog(gy*.3,.16,"rgba(220,255,240,A)");
+  tiles(460,.4,function(x,k){ /* troncos-brônquios com anéis, galhos-vias aéreas, bolsões de muco */
+   branch(x+210,gy+18,122*u,-Math.PI/2+(k%2?.1:-.08),25,4,"rgba(150,96,72,.96)");
+   for(var i=0;i<6;i++){ctx.strokeStyle="rgba(230,205,180,.8)";ctx.lineWidth=5;
+    ctx.beginPath();ctx.ellipse(x+210,gy-18-i*34*u,26-i*2.4,10,0,0,7);ctx.stroke();}
+   for(var j=0;j<6;j++)leaf(x+70+j*56,gy-(190+((j*47)%110))*u,1.2*u,-.8+j*.34,
+     j%2?"rgba(150,230,110,.55)":"rgba(64,220,205,.5)");
+   blob(x+96,gy-118*u,1.05*u,"rgba(214,196,74,.92)");
+   blob(x+330,gy-196*u,.8*u,"rgba(190,205,80,.9)");
+   strokePath([[x+96,gy-96*u],[x+92,gy-58*u]],"rgba(214,196,74,.9)",9);
+  });
+  tiles(250,.6,function(x,k){
+   strokePath([[x+46,gy],[x+58,gy-66-rnd(k,3)*44]],"rgba(16,110,70,.95)",7);
+   leaf(x+58,gy-84-rnd(k,3)*44,1.0,-.5,"rgba(140,235,120,.9)");
+   circ(x+170,gy-40-rnd(k,6)*90,7,"rgba(255,230,120,.95)");
+  });
+  fog(gy*.62,.13,"rgba(235,255,235,A)");
+ }else if(idx===2){ /* 3 Vale dos Alvéolos — rosa-claro, coral, azul-claro, branco perolado, lilás */
+  glow(W*.16,96,150,"rgba(255,255,255,.65)");circ(W*.16,96,44,"rgba(255,255,255,.95)");
+  tiles(600,.14,function(x){ /* colinas infláveis e túneis suaves */
+   ell(x+230,gy+40,340,205,"rgba(244,160,190,.4)");
+   ell(x+520,gy+52,290,165,"rgba(195,166,232,.38)");
+   ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=26;
+   ctx.beginPath();ctx.arc(x+380,gy+16,150*u,Math.PI,0);ctx.stroke();
+   ctx.strokeStyle="rgba(255,158,138,.65)";ctx.lineWidth=7;
+   ctx.beginPath();ctx.arc(x+380,gy+16,150*u,Math.PI,0);ctx.stroke();
+  });
+  tiles(430,.38,function(x,k){
+   alveoliCluster(x+150,gy*.36+(k%2)*76,1.35*u,"rgba(255,158,190,.88)","rgba(255,205,226,.9)");
+   strokePath([[x+40,gy*.36],[x+120,gy*.28],[x+220,gy*.4],[x+300,gy*.3]],"rgba(255,120,110,.75)",7);
+   strokePath([[x+40,gy*.48],[x+130,gy*.56],[x+230,gy*.46],[x+300,gy*.54]],"rgba(110,170,245,.75)",7);
+   alveoliCluster(x+356,gy*.62,.62*u,"rgba(205,170,225,.9)","rgba(235,215,250,.92)");
+   for(var i=0;i<3;i++){ctx.strokeStyle="rgba(150,110,210,.8)";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(x+356,gy*.62,(58+i*22)*u,Math.PI*1.15,Math.PI*1.75);ctx.stroke();}
+  });
+  tiles(520,.54,function(x){ /* CPAP de bolhas discreto */
+   rrFill(x+70,gy-108*u,74,96,14,"rgba(255,255,255,.92)");
+   rrFill(x+82,gy-84*u,50,62,10,"rgba(170,225,250,.95)");
+   bubble(x+96,gy-46*u,10);bubble(x+116,gy-66*u,8);bubble(x+104,gy-30*u,7);
+   tube([[x+144,gy-96*u],[x+220,gy-140*u],[x+300,gy-110*u]],11,"rgba(255,255,255,.9)","rgba(170,225,250,.9)");
+  });
+  tiles(190,.6,function(x,k){bubble(x+86,gy-70-rnd(k,7)*Math.max(150,gy-250),12+rnd(k,8)*15);});
+  sparkles(7,"#ffffff");
+ }else if(idx===3){ /* 4 Planeta Prematuro — azul-lavanda, lilás, branco, prata, rosa-bebê */
+  stars(80,"#ffffff",gy*.82);
+  moon(W*.82,104,52,"#f4f0ff","rgba(142,166,232,.55)");glow(W*.82,104,110,"rgba(255,255,255,.4)");
+  circ(W*.15,142,30,"#ffe4f1");moon(W*.62,76,20,"#e8ecf8",null);
+  tiles(700,.14,function(x){ /* pequeno planeta com anel */
+   ell(x+350,gy+150,430,190,"rgba(150,140,220,.42)");
+   ctx.strokeStyle="rgba(255,183,213,.75)";ctx.lineWidth=10;
+   ctx.beginPath();ctx.ellipse(x+350,gy-16,330,52,-.1,0,7);ctx.stroke();
+  });
+  tiles(330,.3,function(x,k){ /* linhas de monitor no céu */
+   var pts=[];for(var i=0;i<=10;i++)pts.push([x+i*33,gy*.2+(k%2)*44+((i%4===2)?-20:(i%2?8:0))]);
+   strokePath(pts,"rgba(230,236,248,.75)",4);
+  });
+  tiles(500,.44,function(x,k){ /* cápsulas translúcidas e incubadoras */
+   capsule(x+150,gy-150*u,1.2*u,"rgba(240,238,255,.55)",k%2?"#ffd6e8":"#cfe4ff");
+   incubator(x+380,gy-84*u,1.2*u,"rgba(242,240,255,.75)","#ffb7d5");
+   island(x+270,gy-262*u,.62*u,"rgba(220,214,250,.8)","rgba(130,120,200,.75)");
+  });
+  tiles(300,.58,function(x,k){cloud(x+140,gy*.66+(k%2)*36,.85,"rgba(255,255,255,.55)");});
+  sparkles(10,"#ffffff");
+ }else if(idx===4){ /* 5 Reino do Surfactante — azul-perolado, branco, rosa-claro, dourado suave, turquesa */
+  glow(W*.5,gy*.3,320,"rgba(255,240,210,.55)");
+  tiles(520,.14,function(x){ /* cúpulas alveolares peroladas */
+   dome(x+220,gy+10,250,270*u,"rgba(140,215,215,.3)","rgba(255,255,255,.65)");
+   dome(x+470,gy+16,180,190*u,"rgba(255,195,220,.3)","rgba(255,255,255,.6)");
+  });
+  tiles(380,.36,function(x,k){ /* bolhas-membrana com alvéolos dentro */
+   var bx=x+170,by=gy*.34+(k%2)*84;
+   bubble(bx,by,78*u);
+   alveoliCluster(bx,by+16,.78*u,"rgba(255,170,205,.9)","rgba(255,215,235,.92)");
+   ctx.strokeStyle="rgba(242,211,138,.9)";ctx.lineWidth=5;
+   ctx.beginPath();ctx.arc(bx,by,64*u,Math.PI*1.05,Math.PI*1.55);ctx.stroke();
+  });
+  tiles(300,.5,function(x){ /* filme de surfactante: moléculas na membrana */
+   var pts=[];for(var i=0;i<=6;i++)pts.push([x+i*50,gy*.68+Math.sin(i*1.4+G.t*1.6)*12]);
+   strokePath(pts,"rgba(255,255,255,.85)",5);
+   for(var j=0;j<6;j++){var mx=x+25+j*50,my=gy*.68+Math.sin((j+.5)*1.4+G.t*1.6)*12;
+    circ(mx,my,10,"rgba(255,170,205,.95)");
+    strokePath([[mx-6,my+8],[mx-10,my+30]],"rgba(242,211,138,.95)",4);
+    strokePath([[mx+6,my+8],[mx+10,my+30]],"rgba(242,211,138,.95)",4);}
+  });
+  tiles(210,.6,function(x,k){bubble(x+90,100+rnd(k,5)*Math.max(170,gy-270),13+rnd(k,6)*20);});
+  tiles(260,.66,function(x){ /* plataformas gelatinosas de fundo */
+   ell(x+120,gy-6,130,34,"rgba(190,240,240,.65)");ell(x+120,gy-16,86,20,"rgba(255,255,255,.55)");});
+  sparkles(12,"#ffffff");
+ }else if(idx===5){ /* 6 Pântano Meconial — oliva, marrom, mostarda escura, cinza, preto esverdeado */
+  circ(W*.82,88,40,"rgba(235,230,190,.75)");glow(W*.82,88,100,"rgba(235,230,190,.35)");
+  tiles(560,.14,function(x){
+   airwayTree(x+260,gy+24,1.2*u,"rgba(52,60,38,.65)","rgba(110,118,80,.35)","rgba(150,140,70,.9)");
+   blob(x+180,gy-150*u,1.1*u,"rgba(70,66,34,.8)");
+  });
+  fog(gy*.26,.2,"rgba(205,210,160,A)");
+  tiles(380,.4,function(x,k){ /* vegetação úmida e juncos */
+   for(var i=0;i<5;i++){var rx=x+44+i*64,h=96+rnd(k*5+i,4)*96;
+    strokePath([[rx,gy+8],[rx+((i%2)?12:-12),gy-h]],"rgba(46,66,26,.96)",7);
+    ell(rx+((i%2)?12:-12),gy-h-16,8,24,"rgba(96,70,40,.96)");}
+   strokePath([[x+330,gy-190*u],[x+322,gy-110*u]],"rgba(90,100,60,.9)",6);
+   strokePath([[x+352,gy-170*u],[x+358,gy-96*u]],"rgba(90,100,60,.85)",5);
+  });
+  tiles(440,.56,function(x,k){ /* poças viscosas com bolhas */
+   ell(x+200,gy-8,168,24,"rgba(120,128,62,.75)");
+   ell(x+200,gy-13,104,13,"rgba(190,180,110,.55)");
+   bubble(x+140,gy-24,11,"rgba(220,220,180,.8)");bubble(x+238,gy-30,14,"rgba(220,220,180,.8)");
+   bubble(x+292,gy-20,8,"rgba(220,220,180,.8)");
+   blob(x+356,gy-16,.9*u,"rgba(84,78,40,.92)");
+  });
+  fog(gy*.58,.18,"rgba(190,195,170,A)");
+ }else if(idx===6){ /* 7 Floresta Inflamada — vermelho queimado, laranja, bordô, marrom-avermelhado, cinza */
+  glow(W*.18,98,160,"rgba(255,140,60,.55)");circ(W*.18,98,48,"rgba(255,170,80,.92)");
+  tiles(560,.14,function(x){twisted(x+260,gy+24,150*u,-Math.PI/2,27,3,"rgba(60,16,22,.65)");});
+  fog(gy*.22,.15,"rgba(180,170,175,A)");
+  tiles(400,.4,function(x,k){ /* árvores retorcidas, raízes secas, ar aprisionado */
+   twisted(x+180,gy+14,112*u,-Math.PI/2,20,3,"rgba(43,18,20,.97)");
+   for(var i=0;i<4;i++)strokePath([[x+180,gy-6],[x+96+i*54,gy+16]],"rgba(70,36,30,.95)",8);
+   bubble(x+96,gy-170*u,24,"rgba(210,205,210,.75)");
+   bubble(x+282,gy-128*u,18,"rgba(210,205,210,.7)");
+   flame(x+64,gy-2,1.05*u,"rgba(240,90,30,.92)","rgba(255,194,28,.95)");
+   flame(x+320,gy-2,.8*u,"rgba(214,60,30,.92)","rgba(255,170,40,.95)");
+  });
+  tiles(340,.58,function(x,k){ /* áreas endurecidas cinzentas com fissuras */
+   ctx.beginPath();ctx.moveTo(x+30,gy);ctx.lineTo(x+90,gy-44*u);ctx.lineTo(x+180,gy-30*u);
+   ctx.lineTo(x+240,gy);ctx.closePath();ctx.fillStyle="rgba(120,112,118,.85)";ctx.fill();
+   strokePath([[x+80,gy-8],[x+118,gy-30*u],[x+160,gy-14]],"rgba(255,150,50,.95)",4);
+  });
+  for(var e=0;e<26;e++){var ex=((e*173-G.cam*.35)%(W+40)+W+40)%(W+40)-20,
+   ey=gy-20-rnd(e,11)*Math.max(180,H-260)-((G.t*26+e*37)%70);
+   circ(ex,ey,2.5+rnd(e,12)*3.5,e%2?"#ffc21c":"#ff7a3a");}
+ }else if(idx===7){ /* 8 Ilha do Silêncio Respiratório — azul-marinho, roxo, prata, branco, azul-gelo */
+  stars(95,"#dbeafe",gy*.8);
+  moon(W*.8,100,50,"#f4f7ff","rgba(75,58,122,.6)");glow(W*.8,100,120,"rgba(210,230,255,.4)");
+  moon(W*.16,150,24,"#e6ecfa",null);
+  tiles(620,.16,function(x){island(x+280,gy*.62,1.35*u,"rgba(52,72,140,.85)","rgba(24,34,80,.9)");});
+  tiles(340,.3,function(x,k){ /* onda de monitor que some e volta */
+   var pts=[];for(var i=0;i<=10;i++)pts.push([x+i*34,gy*.24+(k%2)*40+((i%4===2)?-22:(i%2?8:0))]);
+   if(k%2===0)strokePath(pts.slice(0,6),"rgba(191,232,255,.85)",4);
+   else strokePath(pts.slice(5),"rgba(191,232,255,.85)",4);
+  });
+  tiles(520,.44,function(x,k){ /* ilhas suspensas e caminho interrompido */
+   island(x+170,gy*.52,1.05*u,"rgba(70,92,165,.96)","rgba(30,42,96,.97)");
+   incubator(x+170,gy*.52-58*u,.85*u,"rgba(230,242,255,.8)","#c9d8f5");
+   for(var i=0;i<3;i++)ell(x+330+i*58,gy*.46-i*16,26-i*5,9,"rgba(200,215,240,"+(.85-i*.28)+")");
+   island(x+470,gy*.36,.7*u,"rgba(90,80,160,.95)","rgba(38,32,92,.97)");
+  });
+  fog(gy*.68,.16,"rgba(200,218,245,A)");
+  sparkles(8,"#e8f2ff");
+ }else if(idx===8){ /* 9 Labirinto da Circulação Fetal — vermelho, azul, roxo escuro, vinho, branco luminoso */
+  var pulse=1+Math.sin(G.t*3.2)*.05;
+  glow(W*.5,gy*.36,250,"rgba(255,90,120,.4)");
+  ctx.save();ctx.translate(W*.5,gy*.36);ctx.scale(u*pulse,u*pulse);ctx.globalAlpha=.5;ctx.fillStyle="#d62850";
+  ctx.beginPath();ctx.moveTo(0,96);ctx.bezierCurveTo(-118,18,-96,-78,-42,-78);
+  ctx.bezierCurveTo(-14,-78,0,-58,0,-42);ctx.bezierCurveTo(0,-58,14,-78,42,-78);
+  ctx.bezierCurveTo(96,-78,118,18,0,96);ctx.fill();ctx.restore();
+  tiles(460,.26,function(x){ /* túneis-vasos com bifurcações */
+   tube([[x-30,gy*.18],[x+120,gy*.34],[x+250,gy*.2],[x+390,gy*.4],[x+490,gy*.26]],30,"rgba(190,30,60,.85)","rgba(255,110,130,.85)");
+   tube([[x-30,gy*.6],[x+130,gy*.44],[x+260,gy*.64],[x+390,gy*.48],[x+490,gy*.64]],30,"rgba(40,90,200,.85)","rgba(110,180,255,.85)");
+   tube([[x+120,gy*.34],[x+170,gy*.52]],20,"rgba(190,30,60,.8)","rgba(255,110,130,.8)");
+   tube([[x+390,gy*.4],[x+360,gy*.58]],20,"rgba(40,90,200,.8)","rgba(110,180,255,.8)");
+  });
+  tiles(920,.44,function(x){ /* portais: forame oval e canal arterial */
+   ell(x+210,gy*.42,86,64,"rgba(255,214,226,.9)");ell(x+370,gy*.42,86,64,"rgba(205,228,255,.9)");
+   ctx.strokeStyle="#ffffff";ctx.lineWidth=7;
+   ctx.beginPath();ctx.ellipse(x+290,gy*.42,26,44,0,0,7);ctx.stroke();
+   glow(x+290,gy*.42,64,"rgba(255,255,255,.55)");
+   plaque(x+290,gy*.42+92,"forame oval");
+   tube([[x+560,gy*.3],[x+650,gy*.18],[x+740,gy*.34]],34,"rgba(190,30,60,.95)","rgba(255,130,150,.95)");
+   tube([[x+560,gy*.62],[x+650,gy*.74],[x+740,gy*.58]],34,"rgba(40,90,200,.95)","rgba(130,195,255,.95)");
+   tube([[x+650,gy*.24],[x+650,gy*.68]],24,"rgba(150,60,180,.95)","rgba(230,190,255,.95)");
+   plaque(x+650,gy*.46,"canal arterial");
+   spiral(x+110,gy*.74,44,"rgba(255,255,255,.65)",6);
+  });
+  tiles(240,.6,function(x,k){ /* hemácias e oxigênio fluindo */
+   ell(x+70,gy-70-rnd(k,13)*170,13,9,"rgba(255,110,130,.95)");
+   circ(x+180,gy-50-rnd(k,14)*190,8,"rgba(150,210,255,.95)");
+  });
+  sparkles(8,"#ffffff");
+ }else if(idx===9){ /* 10 Túnel Interrompido — rosa queimado, vermelho suave, bege, azul-petróleo, dourado fraco */
+  tiles(380,.14,function(x){for(var i=0;i<3;i++){ctx.strokeStyle="rgba(230,211,179,"+(.4-i*.09)+")";ctx.lineWidth=22;
+   ctx.beginPath();ctx.arc(x+190,gy+26,(205-i*38)*u,Math.PI,0);ctx.stroke();}});
+  tiles(760,.4,function(x){
+   for(var i=0;i<8;i++)rrFill(x+92,gy*.14+i*42*u,78,30,14,"rgba(255,205,225,.92)"); /* traqueia com anéis */
+   rrFill(x+470,gy*.14,66,gy*.24,30,"rgba(150,215,205,.95)"); /* esôfago interrompido */
+   ell(x+503,gy*.38,33,20,"rgba(255,240,220,.95)");
+   rrFill(x+470,gy*.64,66,gy*.24,30,"rgba(150,215,205,.95)");
+   ell(x+503,gy*.64,33,20,"rgba(255,240,220,.95)");
+   glow(x+503,gy*.51,86,"rgba(255,240,190,.55)");
+   tube([[x+170,gy*.34],[x+310,gy*.46],[x+470,gy*.52]],17,"rgba(232,120,130,.95)","rgba(255,200,205,.95)"); /* fístula */
+   plaque(x+320,gy*.34,"fístula");
+   ctx.strokeStyle="rgba(201,162,39,.95)";ctx.lineWidth=5;ctx.setLineDash([12,10]);
+   ctx.beginPath();ctx.moveTo(x+503,gy*.4);ctx.lineTo(x+503,gy*.62);ctx.stroke();ctx.setLineDash([]);
+   tube([[x+640,gy*.78],[x+640,gy*.5]],26,"rgba(214,150,160,.95)","rgba(245,205,210,.95)"); /* bifurcação */
+   tube([[x+640,gy*.52],[x+566,gy*.3]],22,"rgba(214,150,160,.95)","rgba(245,205,210,.95)");
+   tube([[x+640,gy*.52],[x+716,gy*.3]],22,"rgba(150,215,205,.95)","rgba(215,245,240,.95)");
+   ell(x+566,gy*.3,24,15,"rgba(60,40,50,.85)");ell(x+716,gy*.3,24,15,"rgba(60,40,50,.85)");
+  });
+  tiles(300,.6,function(x,k){bubble(x+120,gy-90-rnd(k,9)*Math.max(140,gy-280),11+rnd(k,10)*12,"rgba(255,240,215,.9)");});
+  sparkles(6,"#ffe9c9");
+ }else if(idx===10){ /* 11 Mundo das Malformações — salmão, lilás, azul-claro, verde-água, creme */
+  glow(W*.14,92,140,"rgba(255,240,200,.6)");circ(W*.14,92,42,"rgba(255,246,220,.96)");
+  tiles(560,.14,function(x){ /* blocos assimétricos de construção corporal */
+   rrFill(x+50,gy*.3,110,gy*.7,12,"rgba(240,160,130,.38)");
+   rrFill(x+210,gy*.18,130,gy*.82,12,"rgba(155,140,232,.34)");
+   rrFill(x+390,gy*.42,100,gy*.58,12,"rgba(110,200,190,.36)");
+   ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=4;ctx.setLineDash([10,9]);
+   roundRect(x+210,gy*.1,130,gy*.2,14);ctx.stroke();ctx.setLineDash([]);
+  });
+  tiles(600,.4,function(x,k){
+   dome(x+190,gy-8,150,190*u,"rgba(255,230,220,.55)","rgba(255,255,255,.95)"); /* membrana protetora */
+   for(var i=0;i<4;i++){ctx.strokeStyle="rgba(240,140,160,.9)";ctx.lineWidth=13;ctx.lineCap="round";
+    ctx.beginPath();ctx.arc(x+150+(i%2)*76,gy-(52+Math.floor(i/2)*52)*u,30*u,Math.PI*.1,Math.PI*1.15);ctx.stroke();}
+   circ(x+190,gy-150*u,17,"rgba(255,170,190,.95)");
+   ctx.strokeStyle="rgba(155,140,232,.95)";ctx.lineWidth=20; /* abertura anatômica */
+   ctx.beginPath();ctx.arc(x+430,gy-6,104*u,Math.PI,0);ctx.stroke();
+   ell(x+430,gy-104*u,34,20,"rgba(255,243,224,.95)");
+   glow(x+430,gy-104*u,58,"rgba(255,240,200,.55)");
+   rrFill(x+540,gy*.3,58,58,14,"rgba(255,205,225,.95)"); /* peças por encaixar */
+   rrFill(x+612,gy*.44,46,46,12,"rgba(174,233,255,.95)");
+   circ(x+566,gy*.3+29,10,"rgba(255,255,255,.9)");
+  });
+  tiles(300,.6,function(x,k){cloud(x+140,gy*.7+(k%2)*30,.8,"rgba(255,255,255,.6)");});
+  sparkles(8,"#ffffff");
+ }else{ /* 12 Batalha pela Vida — azul, dourado, branco, verde-água, coral suave, roxo */
+  stars(65,"#ffe9b8",gy*.78);
+  glow(W*.5,gy*.42,360,"rgba(255,220,140,.6)"); /* luz central poderosa */
+  ctx.save();ctx.translate(W*.5,gy*.42);
+  for(var rI=0;rI<12;rI++){ctx.save();ctx.rotate(rI*Math.PI/6+G.t*.06);
+   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(430,-26);ctx.lineTo(430,26);ctx.closePath();
+   ctx.fillStyle="rgba(255,226,160,.13)";ctx.fill();ctx.restore();}
+  ctx.restore();
+  tiles(760,.3,function(x){
+   airwayTree(x+130,gy+16,.95*u,"rgba(80,200,190,.8)","rgba(140,240,225,.5)","rgba(190,245,235,.9)"); /* vias aéreas */
+   alveoliCluster(x+620,gy*.34,1.15*u,"rgba(255,170,190,.9)","rgba(255,210,226,.92)"); /* alvéolos */
+   tube([[x+180,gy*.66],[x+330,gy*.5],[x+500,gy*.68]],24,"rgba(214,40,80,.85)","rgba(255,130,150,.85)"); /* vasos */
+   tube([[x+180,gy*.8],[x+350,gy*.64],[x+500,gy*.82]],24,"rgba(76,160,240,.85)","rgba(150,210,255,.85)");
+  });
+  tiles(680,.46,function(x,k){
+   ctx.strokeStyle="rgba(255,194,28,.95)";ctx.lineWidth=17; /* portal dourado */
+   ctx.beginPath();ctx.arc(x+340,gy+14,176*u,Math.PI,0);ctx.stroke();
+   ctx.strokeStyle="rgba(255,240,190,.9)";ctx.lineWidth=6;
+   ctx.beginPath();ctx.arc(x+340,gy+14,152*u,Math.PI,0);ctx.stroke();
+   circ(x+340,gy-176*u,17,"#ffc21c");glow(x+340,gy-176*u,64,"rgba(255,220,140,.7)");
+   incubator(x+340,gy-88*u,1.3*u,"rgba(230,250,255,.85)","#ffd166");
+   monitor(x+96,gy*.3+(k%2)*26,1.0*u,"#ffd166");
+   bubble(x+590,gy*.58,30);bubble(x+640,gy*.44,20); /* fluxo de O₂ */
+   ctx.fillStyle="rgba(255,255,255,.95)";ctx.font="900 19px Nunito,sans-serif";ctx.textAlign="center";
+   ctx.fillText("O₂",x+590,gy*.58+7);
+  });
+  sparkles(14,"#ffd166");
+ }
+ ctx.restore();
+}
+function platPattern(pl,px){
+ /* textura temática do chão/plataforma, recortada no bloco */
+ var idx=G.idx;ctx.save();
+ roundRect(px,pl.y,pl.w,pl.h,pl.ground?0:14);ctx.clip();
+ var step=64,start=Math.floor(pl.x/step)*step;
+ for(var wx=start;wx<pl.x+pl.w;wx+=step){
+  var x=wx-G.cam,i=Math.round(wx/step);
+  if(idx===0||idx===11){ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(x,pl.y+18,3,pl.h-18);}
+  else if(idx===1||idx===6){strokePath([[x+10,pl.y+16],[x+26,pl.y+pl.h]],"rgba(0,0,0,.28)",6);}
+  else if(idx===2||idx===4){circ(x+30,pl.y+34+rnd(i,idx)*22,11,"rgba(255,255,255,.45)");circ(x+48,pl.y+24+rnd(i,idx+9)*16,7,"rgba(255,255,255,.5)");}
+  else if(idx===3){ell(x+32,pl.y+38,20,8,"rgba(90,60,160,.4)");}
+  else if(idx===5){ell(x+32,pl.y+36,24,10,"rgba(30,42,16,.5)");}
+  else if(idx===7){strokePath([[x+8,pl.y+34],[x+34,pl.y+26],[x+58,pl.y+34]],"rgba(191,232,255,.6)",5);}
+  else if(idx===8){strokePath([[x,pl.y+40],[x+64,pl.y+26]],i%2?"rgba(214,40,80,.65)":"rgba(76,140,240,.65)",9);}
+  else if(idx===9){ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(x,pl.y+18,3,pl.h);ctx.fillRect(x,pl.y+44,64,3);}
+  else if(idx===10){ctx.strokeStyle="rgba(90,60,90,.55)";ctx.lineWidth=4;ctx.strokeRect(x+4,pl.y+18,56,Math.max(20,pl.h-22));}
+ }
+ ctx.restore();
+}
+
+/* escurece/clareia uma cor hex (f<1 escurece) para o corpo sólido das plataformas */
+function shade(hex,f){var n=parseInt(hex.slice(1),16);
+ var r=Math.min(255,Math.round((n>>16)*f)),g=Math.min(255,Math.round(((n>>8)&255)*f)),b=Math.min(255,Math.round((n&255)*f));
+ return "rgb("+r+","+g+","+b+")";}
+
+/* ============ PORTAL DE ESTRELA (fim de cada fase) ============
+   Portal grande e bonito, combinando com cada fase: arco e brilho nas
+   cores do cenário (accent/plat/sky da fase) e enfeites do tema em
+   volta do arco (folhas na Floresta Brônquica, lua na Ilha do Silêncio,
+   chamas na Floresta Inflamada...). Abre com pelo menos 5 acertos.
+   Fechado: apagado, cinza, estrela fosca, com plaquinha dizendo quantos
+   acertos faltam e 5 estrelinhas mostrando o progresso.
+   Aberto: colorido, brilhando, girando e convidando a entrar.
+   Sem cadeado em nenhuma fase. */
+function hexA(hex,a){var n=parseInt(hex.slice(1),16);
+ return "rgba("+(n>>16)+","+((n>>8)&255)+","+(n&255)+","+a+")";}
+function starPath(cx,cy,r,rot){
+ ctx.beginPath();
+ for(var i=0;i<10;i++){var rr=i%2?r*.46:r,a=rot-Math.PI/2+i*Math.PI/5;
+  var x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+ ctx.closePath();
+}
+function portalOrnament(x,y,idx,i,s){
+ /* enfeitezinho do tema da fase, em volta do arco do portal */
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(G.t*2+i*1.7)*.14);
+ if(idx===0){ /* incubadora: bolha de vidro e cruz do cuidado */
+  if(i%2){bubble(0,0,15*s);}
+  else{rrFill(-5*s,-15*s,10*s,30*s,4*s,"#3f9e8f");rrFill(-15*s,-5*s,30*s,10*s,4*s,"#3f9e8f");
+   ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5*s;
+   roundRect(-5*s,-15*s,10*s,30*s,4*s);ctx.stroke();roundRect(-15*s,-5*s,30*s,10*s,4*s);ctx.stroke();}
+ }else if(idx===1){ /* floresta brônquica: folhas e bolsões rosados */
+  if(i%2)leaf(-24*s,6*s,.95*s,-.5+i*.16,i%4===1?"rgba(140,235,120,.95)":"rgba(64,220,205,.9)");
+  else{circ(0,0,13*s,"#ffb7d5");circ(-4*s,-5*s,5*s,"rgba(255,255,255,.85)");}
+ }else if(idx===2){ /* vale dos alvéolos: cachinhos rosados */
+  circ(0,0,14*s,"rgba(255,158,190,.95)");circ(-13*s,7*s,9*s,"rgba(255,205,226,.95)");
+  circ(13*s,7*s,9*s,"rgba(255,183,165,.95)");circ(-5*s,-6*s,5*s,"rgba(255,255,255,.85)");
+ }else if(idx===3){ /* planeta prematuro: estrelinhas e luazinha */
+  if(i%2){starPath(0,0,15*s,G.t*.8+i);ctx.fillStyle="#e8ecf8";ctx.fill();
+   ctx.strokeStyle="#ffb7d5";ctx.lineWidth=2.5*s;ctx.stroke();}
+  else moon(0,0,14*s,"#f4f0ff","rgba(142,166,232,.85)");
+ }else if(idx===4){ /* reino do surfactante: bolhas peroladas */
+  bubble(0,0,16*s,"rgba(242,211,138,.95)");
+  ctx.strokeStyle="rgba(255,170,205,.95)";ctx.lineWidth=3*s;
+  ctx.beginPath();ctx.arc(0,0,10*s,Math.PI*1.05,Math.PI*1.6);ctx.stroke();
+ }else if(idx===5){ /* pântano meconial: juncos e bolhas da poça */
+  if(i%2){strokePath([[0,16*s],[3*s,-12*s]],"rgba(46,66,26,.95)",5*s);
+   ell(3*s,-17*s,6*s,13*s,"rgba(96,70,40,.95)");}
+  else bubble(0,0,13*s,"rgba(220,220,180,.9)");
+ }else if(idx===6){ /* floresta inflamada: chamas */
+  flame(0,16*s,.34*s,"rgba(240,90,30,.95)","rgba(255,194,28,.97)");
+ }else if(idx===7){ /* ilha do silêncio: lua e estrelas de gelo */
+  if(i%2)moon(0,0,14*s,"#f4f7ff","rgba(75,58,122,.9)");
+  else{starPath(0,0,14*s,G.t*.7+i);ctx.fillStyle="#dbeafe";ctx.fill();
+   ctx.strokeStyle="#ffffff";ctx.lineWidth=2.5*s;ctx.stroke();}
+ }else if(idx===8){ /* circulação fetal: coração e gotinhas */
+  if(i%2){ctx.fillStyle="#d62850";ctx.beginPath();ctx.moveTo(0,14*s);
+   ctx.bezierCurveTo(-20*s,0,-15*s,-15*s,-6*s,-15*s);
+   ctx.bezierCurveTo(-2*s,-15*s,0,-11*s,0,-8*s);
+   ctx.bezierCurveTo(0,-11*s,2*s,-15*s,6*s,-15*s);
+   ctx.bezierCurveTo(15*s,-15*s,20*s,0,0,14*s);ctx.fill();
+   ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=2.5*s;ctx.stroke();}
+  else{circ(0,0,11*s,i%4===0?"rgba(255,110,130,.95)":"rgba(120,195,255,.95)");
+   circ(-4*s,-4*s,4*s,"rgba(255,255,255,.85)");}
+ }else if(idx===9){ /* túnel interrompido: anéis da traqueia */
+  ctx.strokeStyle=i%2?"rgba(255,205,225,.97)":"rgba(150,215,205,.97)";ctx.lineWidth=7*s;
+  ctx.beginPath();ctx.arc(0,0,12*s,0,7);ctx.stroke();
+  ctx.strokeStyle="rgba(201,162,39,.9)";ctx.lineWidth=2.5*s;
+  ctx.beginPath();ctx.arc(0,0,16*s,0,7);ctx.stroke();
+ }else if(idx===10){ /* malformações: bloquinhos de montar */
+  var cols=["#ffb7a5","#c9bdf5","#aee9ff","#9fe8dc"];
+  rrFill(-13*s,-13*s,26*s,26*s,7*s,cols[i%4]);
+  ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=3*s;
+  roundRect(-13*s,-13*s,26*s,26*s,7*s);ctx.stroke();circ(0,0,5*s,"rgba(255,255,255,.9)");
+ }else{ /* batalha pela vida: estrelas douradas */
+  starPath(0,0,16*s,G.t*.9+i);ctx.fillStyle="#ffc21c";ctx.fill();
+  ctx.strokeStyle="#fff3cf";ctx.lineWidth=3*s;ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawPortal(px,p){
+ var open=G.correct>=5,missing=Math.max(0,5-G.correct);
+ var cx=px,cy=GROUND-132,rx=86,ry=132,t=G.t;
+ var pulse=open?1+Math.sin(t*3.2)*.025:1;
+ ctx.save();ctx.translate(cx,cy);ctx.scale(pulse,pulse);ctx.translate(-cx,-cy);
+ /* brilho e raios girando atrás do portal aberto */
+ if(open){
+  glow(cx,cy,215,hexA(p.accent,.55));
+  glow(cx,cy,150,"rgba(255,220,140,.5)");
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.14);
+  for(var rI=0;rI<12;rI++){ctx.save();ctx.rotate(rI*Math.PI/6);
+   ctx.beginPath();ctx.moveTo(rx+16,0);ctx.lineTo(rx+66,-15);ctx.lineTo(rx+66,15);
+   ctx.closePath();ctx.fillStyle=hexA(p.accent,.16);ctx.fill();ctx.restore();}
+  ctx.restore();
+ }
+ /* degraus na base, nas cores da fase (cinza quando fechado) */
+ ell(cx,GROUND+16,118,20,open?hexA(p.plat,.9):"rgba(96,104,114,.9)");
+ ell(cx,GROUND+7,94,16,open?hexA(p.accent,.95):"rgba(140,148,158,.95)");
+ ell(cx,GROUND+3,70,11,open?"rgba(255,255,255,.85)":"rgba(190,196,204,.8)");
+ /* interior do portal: redemoinho colorido ou cinza apagado */
+ var inner=ctx.createRadialGradient(cx,cy-18,8,cx,cy,ry);
+ if(open){inner.addColorStop(0,"#ffffff");inner.addColorStop(.38,hexA(p.accent,.95));
+  inner.addColorStop(.72,hexA(p.sky[0],.96));inner.addColorStop(1,hexA(p.plat,.98));}
+ else{inner.addColorStop(0,"#cfd4da");inner.addColorStop(.55,"#8b939e");inner.addColorStop(1,"#565e68");}
+ ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.fillStyle=inner;ctx.fill();
+ /* espirais do redemoinho, girando quando aberto */
+ ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,7);ctx.clip();
+ for(var sI=0;sI<3;sI++){
+  ctx.strokeStyle=open?(sI%2?"rgba(255,255,255,.85)":hexA(p.accent,.9)):"rgba(220,225,232,.4)";
+  ctx.lineWidth=7;ctx.lineCap="round";
+  var rr2=36+sI*24,a0=(open?t*(1.1+sI*.35):.6)+sI*2.1;
+  ctx.beginPath();ctx.ellipse(cx,cy,rr2*.78,rr2,0,a0,a0+Math.PI*1.25);ctx.stroke();
+ }
+ /* brilhinho de vidro no canto */
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=8;
+ ctx.beginPath();ctx.ellipse(cx,cy,rx*.8,ry*.84,0,Math.PI*1.14,Math.PI*1.44);ctx.stroke();
+ ctx.restore();
+ /* arco: moldura grossa da cor da fase + faixa tracejada girando */
+ ctx.beginPath();ctx.ellipse(cx,cy,rx+7,ry+7,0,0,7);
+ ctx.strokeStyle=open?p.plat:"#6b7280";ctx.lineWidth=19;ctx.stroke();
+ ctx.beginPath();ctx.ellipse(cx,cy,rx+7,ry+7,0,0,7);
+ ctx.strokeStyle=open?p.accent:"#9aa1ab";ctx.lineWidth=7;
+ ctx.setLineDash([20,15]);ctx.lineDashOffset=open?-t*46:0;ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();ctx.ellipse(cx,cy,rx-4,ry-4,0,0,7);
+ ctx.strokeStyle=open?"rgba(255,255,255,.95)":"rgba(210,215,222,.75)";ctx.lineWidth=4;ctx.stroke();
+ /* enfeites do tema em volta do arco (apagados quando fechado) */
+ ctx.globalAlpha=open?1:.5;
+ for(var oI=0;oI<12;oI++){
+  var oa=oI*Math.PI/6-Math.PI/2,ox=cx+Math.cos(oa)*(rx+24),oy=cy+Math.sin(oa)*(ry+22);
+  if(oy>GROUND-14)continue;
+  portalOrnament(ox,oy+Math.sin(t*2.4+oI*1.6)*(open?5:0),G.idx,oI,1);
+ }
+ ctx.globalAlpha=1;
+ /* brilhinhos orbitando o portal aberto */
+ if(open)for(var bI=0;bI<8;bI++){
+  var ba=t*1.5+bI*Math.PI/4,bx=cx+Math.cos(ba)*(rx+42),by=cy+Math.sin(ba)*(ry+34);
+  if(by>GROUND-8)continue;
+  var bs=7+Math.sin(t*5+bI*2)*3;
+  ctx.save();ctx.translate(bx,by);ctx.rotate(ba);
+  ctx.fillStyle=bI%2?"#ffffff":"#ffd166";
+  ctx.beginPath();ctx.moveTo(0,-bs);ctx.lineTo(bs*.3,-bs*.3);ctx.lineTo(bs,0);
+  ctx.lineTo(bs*.3,bs*.3);ctx.lineTo(0,bs);ctx.lineTo(-bs*.3,bs*.3);
+  ctx.lineTo(-bs,0);ctx.lineTo(-bs*.3,-bs*.3);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ /* estrela grande no centro: dourada e pulsante, ou fosca e cinza */
+ var starR=open?54+Math.sin(t*3.6)*4:50;
+ if(open)glow(cx,cy-16,104,"rgba(255,214,90,.75)");
+ var sg=ctx.createRadialGradient(cx-14,cy-34,6,cx,cy-16,starR+8);
+ if(open){sg.addColorStop(0,"#fff6c9");sg.addColorStop(.55,"#ffd94d");sg.addColorStop(1,"#f59e0b");}
+ else{sg.addColorStop(0,"#c3c9d1");sg.addColorStop(1,"#8b939e");}
+ starPath(cx,cy-16,starR,open?Math.sin(t*1.3)*.13:0);
+ ctx.fillStyle=sg;ctx.fill();
+ ctx.strokeStyle=open?"#ffffff":"#767e89";ctx.lineWidth=5;ctx.lineJoin="round";ctx.stroke();
+ starPath(cx,cy-16,starR*.52,open?Math.sin(t*1.3)*.13:0);
+ ctx.fillStyle=open?"rgba(255,255,255,.55)":"rgba(255,255,255,.28)";ctx.fill();
+ /* 5 estrelinhas do progresso: acende uma a cada acerto até abrir */
+ for(var pI=0;pI<5;pI++){
+  var lit=G.correct>pI,pxx=cx+(pI-2)*30,pyy=cy+74+Math.abs(pI-2)*5;
+  starPath(pxx,pyy,14,0);
+  ctx.fillStyle=lit?"#ffc21c":"rgba(70,76,86,.75)";ctx.fill();
+  ctx.strokeStyle=lit?"#ffffff":"rgba(220,225,232,.8)";ctx.lineWidth=2.5;ctx.stroke();
+ }
+ ctx.restore();
+ /* plaquinha na base: quantos acertos faltam, ou convite para entrar */
+ var signTxt=open?"Portal aberto — entre!":
+  (missing===1?"Falta 1 acerto":"Faltam "+missing+" acertos");
+ ctx.font="900 25px 'Baloo 2',sans-serif";
+ var signW=ctx.measureText(signTxt).width+78,signY=GROUND+46;
+ ctx.fillStyle=open?"rgba(74,14,46,.92)":"rgba(38,42,50,.92)";
+ roundRect(cx-signW/2,signY-24,signW,48,24);ctx.fill();
+ ctx.strokeStyle=open?p.accent:"#9aa1ab";ctx.lineWidth=3.5;
+ roundRect(cx-signW/2,signY-24,signW,48,24);ctx.stroke();
+ starPath(cx-signW/2+30,signY,15,open?Math.sin(t*2)*.2:0);
+ ctx.fillStyle=open?"#ffc21c":"#a8aeb6";ctx.fill();
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#ffffff";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(signTxt,cx+20,signY+1);
+ ctx.textBaseline="alphabetic";
+}
+
+function draw(){
+ var p=G.p,cam=G.cam;
+ var grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,p.sky[0]);grad.addColorStop(1,p.sky[1]);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ drawScene(p,cam);
+ /* zonas de perigo: só onde a zona faz alguma coisa (poça que deixa
+    lenta, zona inflamada que machuca, corrente que empurra) */
+ if(G.p.efeito==="slow"||G.p.efeito==="hurt"||G.p.efeito==="push")G.lvl.zones.forEach(function(z){
+  ctx.fillStyle=G.p.efeito==="hurt"?"rgba(255,80,40,.5)":G.p.efeito==="push"?"rgba(90,170,255,.42)":"rgba(90,160,60,.45)";
+  ctx.beginPath();ctx.ellipse(z.x+z.w/2-cam,GROUND+16,z.w/2,20,0,0,7);ctx.fill();
+ });
+ /* buracos: poço escuro no chão interrompido, bem visível */
+ G.lvl.gaps.forEach(function(g){
+  var gx=g[0]-cam;if(gx+g[1]-g[0]<-40||gx>W+40)return;
+  var pit=ctx.createLinearGradient(0,GROUND,0,H);
+  pit.addColorStop(0,"rgba(24,6,38,.88)");pit.addColorStop(1,"rgba(24,6,38,.55)");
+  ctx.fillStyle=pit;ctx.fillRect(gx,GROUND,g[1]-g[0],H-GROUND);
+  ctx.fillStyle="rgba(24,6,38,.88)";
+  ctx.beginPath();ctx.ellipse(gx+(g[1]-g[0])/2,GROUND+4,(g[1]-g[0])/2,10,0,0,7);ctx.fill();
+ });
+ /* plataformas SÓLIDAS e bem destacadas, como no BioQuest: corpo opaco com
+    cor temática escura/saturada (nada de quase transparente nas fases
+    claras), degradê fechando embaixo, faixa clara de contraste no topo,
+    contorno escuro grosso por cima de tudo e sombra forte. Chão igual. */
+ G.lvl.plats.forEach(function(pl){
+  if(pl.gone>0)return;
+  var px2=pl.x-cam;if(px2+pl.w<-40||px2>W+40)return;
+  var body=pl.ground?p.ground:p.plat;
+  /* sombra projetada */
+  ctx.fillStyle="rgba(18,6,36,.45)";
+  roundRect(px2+5,pl.y+10,pl.w,pl.h,pl.ground?0:14);ctx.fill();
+  /* corpo opaco em degradê: tom cheio em cima, bem mais escuro embaixo */
+  var bg=ctx.createLinearGradient(0,pl.y,0,pl.y+pl.h);
+  bg.addColorStop(0,shade(body,1.12));bg.addColorStop(.45,body);bg.addColorStop(1,shade(body,.55));
+  ctx.fillStyle=bg;
+  roundRect(px2,pl.y,pl.w,pl.h,pl.ground?0:14);ctx.fill();
+  platPattern(pl,px2);
+  /* faixa do topo na cor de destaque da fase + brilho branco fino */
+  ctx.fillStyle=p.accent;
+  roundRect(px2,pl.y,pl.w,pl.ground?15:14,6);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.9)";
+  roundRect(px2,pl.y,pl.w,5,3);ctx.fill();
+  /* linha escura separando a faixa do corpo */
+  ctx.fillStyle="rgba(24,8,40,.55)";
+  ctx.fillRect(px2,pl.y+(pl.ground?15:14),pl.w,3);
+  /* contorno escuro grosso por último, fechando a silhueta */
+  ctx.strokeStyle="rgba(26,9,42,.92)";ctx.lineWidth=5;ctx.lineJoin="round";
+  roundRect(px2,pl.y,pl.w,pl.h,pl.ground?0:14);ctx.stroke();
+ });
+ /* O2 coletável: bolha azul média com O₂ branco legível, na proporção do
+    Aventura do Fôlego — e viva como os ATP do BioQuest: flutua para cima
+    e para baixo, pulsa de leve e brilha com halo e anel luminoso. */
+ ctx.textAlign="center";ctx.textBaseline="alphabetic";
+ G.lvl.o2.forEach(function(o){
+  if(o.got)return;
+  var bob=Math.sin(G.t*2.6+o.phase)*9,ox=o.x-cam,oy=o.y+bob;
+  if(ox<-70||ox>W+70)return;
+  var pulse=1+Math.sin(G.t*4+o.phase)*.07,r=o.r*pulse;
+  glow(ox,oy,r+30,"rgba(127,231,255,"+(.38+.18*Math.sin(G.t*4+o.phase)).toFixed(3)+")");
+  ctx.beginPath();ctx.arc(ox,oy,r+8+Math.sin(G.t*4+o.phase)*3,0,7);
+  ctx.strokeStyle="rgba(190,245,255,.75)";ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(ox,oy,r+10,0,7);ctx.fillStyle="rgba(8,59,87,.38)";ctx.fill();
+  ctx.beginPath();ctx.arc(ox,oy,r,0,7);ctx.fillStyle="rgba(84,196,245,.96)";ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(ox-r*.36,oy-r*.38,r*.26,0,7);ctx.fillStyle="rgba(255,255,255,.85)";ctx.fill();
+  ctx.beginPath();ctx.arc(ox+r*.34,oy+r*.42,r*.13,0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+  /* brilhinho girando em volta da bolha */
+  var sa=G.t*2.4+o.phase,sx3=ox+Math.cos(sa)*(r+13),sy3=oy+Math.sin(sa)*(r+13);
+  ctx.save();ctx.translate(sx3,sy3);ctx.rotate(sa);ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(2,-2);ctx.lineTo(7,0);ctx.lineTo(2,2);
+  ctx.lineTo(0,7);ctx.lineTo(-2,2);ctx.lineTo(-7,0);ctx.lineTo(-2,-2);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle="#fff";ctx.font="900 20px 'Baloo 2',sans-serif";ctx.fillText("O₂",ox,oy+7);
+ });
+ /* cristais de pergunta: círculo rosa grande com ? branco, vivo igual ao
+    BioQuest — flutua, balança de um lado para o outro, pulsa e brilha
+    com halo dourado, anéis luminosos e brilhinhos girando em volta. */
+ G.lvl.crystals.forEach(function(c){
+  if(c.done)return;
+  var cx=c.x-cam+Math.sin(G.t*2.1+c.bob)*6;if(cx<-90||cx>W+90)return;
+  var cy=c.y+Math.sin(G.t*2.4+c.bob)*9;
+  var pulse=1+Math.sin(G.t*4.6+c.bob)*.08,cr=41*pulse;
+  glow(cx,cy,cr+52,"rgba(255,209,102,"+(.5+.2*Math.sin(G.t*4.6+c.bob)).toFixed(3)+")");
+  ctx.beginPath();ctx.arc(cx,cy,cr+20+Math.sin(G.t*5+c.bob)*6,0,7);
+  ctx.strokeStyle="rgba(255,209,102,.85)";ctx.lineWidth=4;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,cr+11+Math.sin(G.t*5+c.bob+1.6)*4,0,7);
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.stroke();
+  for(var sp=0;sp<3;sp++){
+   var sa2=G.t*2.2+c.bob+sp*2.09,sx4=cx+Math.cos(sa2)*(cr+24),sy4=cy+Math.sin(sa2)*(cr+24);
+   ctx.save();ctx.translate(sx4,sy4);ctx.rotate(sa2);
+   ctx.fillStyle=sp%2?"#ffffff":"#ffd166";
+   ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(2.6,-2.6);ctx.lineTo(9,0);ctx.lineTo(2.6,2.6);
+   ctx.lineTo(0,9);ctx.lineTo(-2.6,2.6);ctx.lineTo(-9,0);ctx.lineTo(-2.6,-2.6);ctx.closePath();ctx.fill();
+   ctx.restore();
+  }
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(G.t*2.1+c.bob)*.09);
+  ctx.fillStyle="#e5448b";ctx.beginPath();ctx.arc(0,0,cr,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.arc(-cr*.38,-cr*.42,cr*.22,0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 "+Math.round(54*pulse)+"px 'Baloo 2',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("?",0,2);
+  ctx.restore();
+ });
+ /* portal de estrela bonito, combinando com a fase (sem cadeado) */
+ drawPortal(G.lvl.portalX-cam,p);
+ /* formas do vilão patrulhando + vilão / chefão por cima */
+ G.lvl.minions.forEach(function(m,i){
+  if(!m.alive)return;
+  drawMonster(m.x-cam,GROUND,m.size,shade(p.vcolor,i%2?.8:1.18),m.phase,m.dir,true);
+ });
+ if(G.villainAlive)drawVillain(G.villainX-cam,GROUND,p);
+ /* projéteis */
+ G.projectiles.forEach(function(pr){
+  ctx.beginPath();ctx.arc(pr.x-cam,pr.y,pr.r,0,7);ctx.fillStyle=pr.color;ctx.globalAlpha=.9;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+ });
+ /* partículas */
+ G.particles.forEach(function(pt){ctx.beginPath();ctx.arc(pt.x-cam,pt.y,5,0,7);ctx.fillStyle=pt.color;ctx.fill();});
+ drawHero(G.px-cam,G.py);
+ /* pontinhos flutuando: +50 ao neutralizar, -10 ao encostar de lado */
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ G.floaters.forEach(function(f){
+  if(f.delay>0)return;
+  ctx.save();
+  if(f.icon){
+   var age=f.max-f.life;
+   ctx.globalAlpha=Math.min(1,age*8)*Math.min(1,f.life/(f.max*.8));
+   ctx.font=Math.round(32+6*(f.life/f.max))+"px serif";
+   ctx.fillText(f.txt,f.x-cam,f.y);
+   ctx.restore();return;
+  }
+  ctx.globalAlpha=Math.min(1,f.life);
+  ctx.font="900 27px 'Baloo 2',sans-serif";
+  ctx.strokeStyle="rgba(43,16,48,.9)";ctx.lineWidth=5;
+  ctx.strokeText(f.txt,f.x-cam,f.y);
+  ctx.fillStyle=f.color;ctx.fillText(f.txt,f.x-cam,f.y);
+  ctx.restore();
+ });
+ ctx.textBaseline="alphabetic";
+ drawProgress();
+}
+
+/* Barra de progresso no topo do cenário, igual à do BioQuest: linha com a
+   bolinha rosa da posição atual, círculos brancos com ? roxo em cada cristal
+   de pergunta e estrela dourada no fim. Depois de responder, o círculo
+   mostra o resultado DE VERDADE: ✓ dourado só para acerto e ✗ rosa para
+   erro — nunca ✓ para pergunta errada (isso fazia parecer que estava
+   tudo certo e o portal não abria "do nada"). */
+function drawProgress(){
+ /* Barra grande, na proporção do BioQuest. Cada ? marca a posição REAL do
+    cristal na fase (por isso as distâncias variam), com espaçamento mínimo
+    garantido para nenhum círculo sobrepor o outro. */
+ var y=42,x0=44,x1=W-44;
+ ctx.fillStyle="rgba(20,5,25,.42)";roundRect(x0-26,y-28,x1-x0+52,56,28);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.32)";roundRect(x0,y-9,x1-x0,18,9);ctx.fill();
+ var px=x0+(G.px/WORLD)*(x1-x0);
+ ctx.fillStyle="#e5448b";roundRect(x0,y-9,Math.max(18,px-x0),18,9);ctx.fill();
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ var minGap=50,lastX=x1-58,marks=G.lvl.crystals.map(function(c){
+  return {c:c,x:x0+(c.x/WORLD)*(x1-x0)};
+ });
+ for(var i=1;i<marks.length;i++)if(marks[i].x<marks[i-1].x+minGap)marks[i].x=marks[i-1].x+minGap;
+ if(marks[marks.length-1].x>lastX)marks[marks.length-1].x=lastX;
+ for(var j=marks.length-2;j>=0;j--)if(marks[j].x>marks[j+1].x-minGap)marks[j].x=marks[j+1].x-minGap;
+ marks.forEach(function(m){
+  var answered=m.c.done&&m.c.result!==undefined,hit=answered&&m.c.result===true;
+  ctx.fillStyle=hit?"#ffd166":answered?"#e0345f":"#ffffff";
+  ctx.beginPath();ctx.arc(m.x,y,22,0,7);ctx.fill();
+  ctx.strokeStyle=answered?"rgba(255,255,255,.9)":"rgba(43,16,48,.35)";ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle=hit?"#92400e":answered?"#ffffff":"#8a1450";
+  ctx.font="900 26px 'Baloo 2',sans-serif";
+  ctx.fillText(hit?"\u2713":answered?"\u2717":"?",m.x,y+1);
+ });
+ ctx.fillStyle="#ffd166";ctx.font="900 48px 'Baloo 2',sans-serif";
+ ctx.fillText("\u2605",x1,y+2);
+ ctx.fillStyle="#ff2e7e";ctx.strokeStyle="#ffffff";ctx.lineWidth=4.5;
+ ctx.beginPath();ctx.arc(px,y,15,0,7);ctx.fill();ctx.stroke();
+ ctx.textBaseline="alphabetic";
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawMonster(x,groundY,s,color,phase,dir,spikes){
+ /* Forma simples do vilão, colorida da cor da fase, com contorno escuro,
+    sombra no chão e pezinhos andando — impossível de não ver. */
+ var bob=Math.sin(G.t*2.6+phase)*4,lift=liftAt(x+G.cam);
+ if(x<-s||x>W+s)return;
+ ctx.fillStyle="rgba(0,0,0,.30)";
+ ctx.beginPath();ctx.ellipse(x,groundY+8,s/2.4,9,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(x,groundY-lift-s/2+bob);
+ var squash=Math.sin(G.t*9+phase)*.045;
+ ctx.scale(1+squash,1-squash);
+ if(G.freezeVillain>0){ctx.fillStyle="rgba(160,225,255,.55)";roundRect(-s/2-12,-s/2-12,s+24,s+24,26);ctx.fill();}
+ var step=Math.sin(G.t*9+phase)*s*.09;
+ ctx.fillStyle="#2b1030";
+ ctx.beginPath();ctx.ellipse(-s/5+step,s/2.05,s/7.5,s/13,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(s/5-step,s/2.05,s/7.5,s/13,0,0,7);ctx.fill();
+ if(spikes){
+  ctx.fillStyle=color;ctx.strokeStyle="#2b1030";ctx.lineWidth=4;ctx.lineJoin="round";
+  [-.32,0,.32].forEach(function(k){
+   ctx.beginPath();ctx.moveTo(k*s-s*.13,-s*.36);ctx.lineTo(k*s,-s*.62);ctx.lineTo(k*s+s*.13,-s*.36);
+   ctx.closePath();ctx.fill();ctx.stroke();
+  });
+ }
+ ctx.fillStyle=color;ctx.strokeStyle="#2b1030";ctx.lineWidth=5;
+ ctx.beginPath();ctx.ellipse(0,6,s/2,s/2.15,0,0,7);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.arc(-s/2.6,-s/4,s/6,0,7);ctx.arc(s/2.6,-s/4,s/6,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.35)";
+ ctx.beginPath();ctx.arc(-s/5,-s/6,s/6,0,7);ctx.arc(s/4,s/9,s/7.5,0,7);ctx.fill();
+ /* olhos */
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-s/6,-s/9,s/8.5,0,7);ctx.arc(s/6,-s/9,s/8.5,0,7);ctx.fill();
+ ctx.fillStyle="#2b1030";ctx.beginPath();
+ ctx.arc(-s/6+dir*s*.03,-s/9,s/19,0,7);ctx.arc(s/6+dir*s*.03,-s/9,s/19,0,7);ctx.fill();
+ ctx.strokeStyle="#2b1030";ctx.lineWidth=4;ctx.beginPath();
+ ctx.moveTo(-s/4,-s/4.4);ctx.lineTo(-s/11,-s/6);ctx.moveTo(s/4,-s/4.4);ctx.lineTo(s/11,-s/6);ctx.stroke();
+ ctx.beginPath();ctx.arc(0,s/6.5,s/6.5,.15*Math.PI,.85*Math.PI,true);ctx.stroke();
+ ctx.restore();
+}
+function drawVillain(x,groundY,p){
+ /* O vilão/chefão da fase: maior que as formas menores, com plaquinha de
+    nome e barra de vida acima dele. */
+ var boss=!!p.boss,s=boss?160:108,lift=villainLift();
+ if(x<-s-80||x>W+s+80)return;
+ drawMonster(x,groundY,s,p.vcolor,0,G.villainDir,false);
+ if(boss){ctx.font=(s*.38)+"px serif";ctx.textAlign="center";
+  ctx.fillText(p.bossIcon,x,groundY-lift-s+16+Math.sin(G.t*2.6)*4);}
+ var topY=groundY-lift-s-16;
+ ctx.font="900 18px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ var label=p.vicon+" "+p.vilao,lw=ctx.measureText(label).width+24;
+ var lx=Math.max(lw/2+4,Math.min(W-lw/2-4,x));
+ ctx.fillStyle="rgba(43,16,48,.82)";roundRect(lx-lw/2,topY-38,lw,29,14);ctx.fill();
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=2;roundRect(lx-lw/2,topY-38,lw,29,14);ctx.stroke();
+ ctx.fillStyle="#ffffff";ctx.fillText(label,lx,topY-23);
+ ctx.textBaseline="alphabetic";
+ ctx.fillStyle="rgba(0,0,0,.35)";roundRect(x-46,topY-6,92,13,7);ctx.fill();
+ ctx.fillStyle="#ff5f8f";roundRect(x-44,topY-4,88*Math.max(0,G.villainHP/G.villainMax),9,5);ctx.fill();
+}
+function drawHero(x,y){
+ /* A mesma bonequinha do BioQuest, com as mesmas proporções e cores:
+    cabelo castanho reto, óculos rosa de dois círculos, sorriso rosa,
+    jaleco branco triangular, perninhas roxas alternando e sapatos rosa redondos. */
+ var running=Math.abs(G.vx)>10&&G.onGround;
+ var sw=running?Math.sin(G.t*16)*10:0;
+ var hs=W<700?2.08:1.6; /* 1.6 é a escala do BioQuest; no celular, zoom como lá */
+ ctx.save();ctx.translate(x,y+48);
+ if(G.invincible>0&&Math.floor(G.t*10)%2===0)ctx.globalAlpha=.4;
+ if(G.onGround){ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,48,30,8,0,0,7);ctx.fill();}
+ var aura=ctx.createRadialGradient(0,-14,4,0,-14,58+Math.sin(G.t*4.2)*6);
+ aura.addColorStop(0,"rgba(255,225,150,.55)");aura.addColorStop(1,"rgba(255,225,150,0)");
+ ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,-14,66,0,7);ctx.fill();
+ for(var sp=0;sp<5;sp++){var ang=G.t*3.1+sp*1.257,sx2=Math.cos(ang)*44,sy2=-16+Math.sin(ang)*38;
+  ctx.save();ctx.translate(sx2,sy2);ctx.rotate(ang);
+  ctx.fillStyle=sp%2?"#ffffff":"#ffd166";
+  ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(2.4,-2.4);ctx.lineTo(8,0);ctx.lineTo(2.4,2.4);
+  ctx.lineTo(0,8);ctx.lineTo(-2.4,2.4);ctx.lineTo(-8,0);ctx.lineTo(-2.4,-2.4);ctx.closePath();ctx.fill();ctx.restore();}
+ ctx.translate(0,48-33*hs);ctx.scale(G.face*hs,hs);
+ ctx.strokeStyle="#3b2b4f";ctx.lineWidth=7;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-4,14);ctx.lineTo(-6+sw,27);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(5,14);ctx.lineTo(7-sw,27);ctx.stroke();
+ ctx.fillStyle="#e5448b";ctx.beginPath();ctx.arc(-6+sw,28,5,0,7);ctx.arc(7-sw,28,5,0,7);ctx.fill();
+ ctx.fillStyle="#ffffff";ctx.beginPath();ctx.moveTo(-14,-12);ctx.lineTo(14,-12);ctx.lineTo(17,17);ctx.lineTo(-17,17);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#ffd1e4";ctx.beginPath();ctx.moveTo(-6,-12);ctx.lineTo(6,-12);ctx.lineTo(0,4);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#f2b58c";ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(12,-8);ctx.lineTo(19,6-sw*.5);ctx.stroke();
+ ctx.fillStyle="#f7c59f";ctx.beginPath();ctx.arc(0,-24,14,0,7);ctx.fill();
+ ctx.fillStyle="#5b341f";ctx.beginPath();ctx.arc(-2,-30,14,Math.PI*.95,Math.PI*2.05);ctx.fill();
+ ctx.fillRect(-16,-32,7,24);
+ ctx.strokeStyle="#e5448b";ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(-6,-24,6,0,7);ctx.stroke();ctx.beginPath();ctx.arc(7,-24,6,0,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(1,-24);ctx.stroke();
+ ctx.fillStyle="#35162e";ctx.beginPath();ctx.arc(-6,-24,1.8,0,7);ctx.arc(7,-24,1.8,0,7);ctx.fill();
+ ctx.strokeStyle="#b81f68";ctx.lineWidth=2;ctx.beginPath();ctx.arc(1,-17,4,.15*Math.PI,.85*Math.PI);ctx.stroke();
+ ctx.restore();
+ /* escudo / aura de poder */
+ if(G.shield>0||G.invincible>1.2){
+  ctx.save();ctx.beginPath();ctx.arc(x,y+46,58+Math.sin(G.t*6)*4,0,7);
+  ctx.strokeStyle=G.invincible>1.2?"#ffc21c":"#54e0ff";ctx.lineWidth=5;ctx.globalAlpha=.85;ctx.stroke();
+  ctx.fillStyle=G.invincible>1.2?"rgba(255,194,28,.14)":"rgba(84,224,255,.14)";ctx.fill();ctx.restore();
+ }
+ if(G.frozen>0){ctx.font="34px serif";ctx.textAlign="center";ctx.fillText("\u2744\uFE0F",x,y-16);}
+}
+
+/* ============ QUIZ / PODERES AUTOMÁTICOS ============ */
+var currentQ=null;
+function openQuiz(crystal){
+ hideToast(); /* nenhum aviso marrom vai junto para cima da pergunta */
+ G.paused=true;keys.left=keys.right=false;pad.left=pad.right=false;sfx("crystal");
+ var itemIdx=G.questions[G.qDone];
+ var parts=BANK[G.idx][itemIdx].split("|");
+ var others=shuffle(BANK[G.idx].map(function(s,i){return i;}).filter(function(i){return i!==itemIdx;})).slice(0,3);
+ var opts=shuffle([{t:parts[1],right:true}].concat(others.map(function(i){return{t:BANK[G.idx][i].split("|")[1],right:false};})));
+ currentQ={term:parts[0],right:parts[1],opts:opts,crystal:crystal||null,answered:false,openedAt:Date.now(),answeredAt:0};
+ $("quizTag").textContent="💎 Cristal "+(G.qDone+1)+" de 7 • "+G.p.icon+" "+G.p.n;
+ /* as alternativas erradas são afirmações verdadeiras de OUTROS termos da
+    fase, então a pergunta pede a que corresponde ao termo — não "a correta" */
+ $("quizQ").textContent=G.idx===11?parts[0]:"Qual alternativa corresponde a “"+parts[0]+"”?";
+ var box=$("quizOpts");box.innerHTML="";
+ opts.forEach(function(o){
+  var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=o.t;
+  b.onclick=function(){answer(o,b);};
+  box.appendChild(b);
+ });
+ $("quizExplain").className="explain";$("quizActions").style.display="none";
+ $("quizModal").classList.add("on");$("quizScroll").scrollTop=0;
+}
+function answer(o,btn){
+ /* uma resposta por pergunta, e nada de toque acidental: o toque que já
+    vinha a caminho (pulando/correndo) quando o cristal abriu a pergunta
+    não pode responder por ela nos primeiros instantes */
+ if(!currentQ||currentQ.answered)return;
+ if(Date.now()-currentQ.openedAt<400)return;
+ currentQ.answered=true;currentQ.answeredAt=Date.now();
+ var buttons=$("quizOpts").querySelectorAll(".opt");
+ buttons.forEach(function(b,i){b.disabled=true;if(currentQ.opts[i].right)b.classList.add("right");});
+ /* contagem a partir do registro de respostas: acertos = respostas certas
+    registradas (errar zera só a sequência de poderes, nunca os acertos) */
+ G.answers.push(o.right===true);
+ G.qDone=G.answers.length;
+ G.correct=G.answers.filter(function(a){return a;}).length;
+ if(currentQ.crystal)currentQ.crystal.result=o.right===true;
+ /* sem caixa de satisfação embaixo: a certa verde e a errada vermelha
+    já mostram o resultado — só alternativas coloridas e Continuar */
+ var ex=$("quizExplain");ex.className="explain";ex.innerHTML="";
+ if(o.right){
+  G.streak++;G.score+=100;sfx("right");
+  applyPowers();
+ }else{
+  G.streak=0;sfx("wrong");btn.classList.add("wrong");
+  var rec={phase:G.idx,q:currentQ.term,right:currentQ.right,explain:currentQ.right};
+  G.wrong.push(rec);store.errors.push(rec);if(store.errors.length>80)store.errors=store.errors.slice(-80);save();
+ }
+ $("quizActions").style.display="flex";
+ var sc=$("quizScroll");sc.scrollTop=sc.scrollHeight;
+ updateHUD();
+}
+function powerTargetX(){
+ if(G.villainAlive)return G.villainX;
+ var best=null,bd=1e18;
+ G.lvl.minions.forEach(function(m){
+  if(m.alive&&Math.abs(m.x-G.px)<bd){bd=Math.abs(m.x-G.px);best=m.x;}
+ });
+ return best===null?G.px+220*G.face:best;
+}
+function applyPowers(){
+ /* poderes automáticos, sem botão novo */
+ G.shield=6;G.magnet=7;
+ var tx=powerTargetX();
+ G.projectiles.push({x:G.px+30*G.face,y:G.py+40,vx:(tx>G.px?1:-1)*620,vy:-60,r:17,color:"rgba(140,230,255,.95)",life:2.2});
+ if(G.villainAlive)G.villainHP=Math.max(0,G.villainHP-1);
+ var icons=["🫧","🛡️","🧲"];
+ if(G.streak===2){
+  /* 🌪️ onda respiratória: empurra as formas do vilão para longe dela */
+  G.lvl.minions.forEach(function(m){
+   if(!m.alive)return;
+   var dir=m.x>=G.px?1:-1;
+   m.x=Math.max(m.min,Math.min(m.max,m.x+dir*130));
+   burst(m.x,GROUND-liftAt(m.x)-40,"#aee9ff",14);
+  });
+  G.projectiles.push({x:G.px+30*G.face,y:G.py+44,vx:(tx>G.px?1:-1)*520,vy:0,r:30,color:"rgba(174,233,255,.75)",life:1.6});
+  icons=["🌪️","🫧","🛡️","🧲"];
+ }
+ if(G.streak>=3){
+  G.projectiles.push({x:G.px+30*G.face,y:G.py+30,vx:(tx>G.px?1:-1)*820,vy:-20,r:26,color:"rgba(255,194,28,.95)",life:2.2});
+  if(G.villainAlive)G.villainHP=Math.max(0,G.villainHP-1);
+  G.freezeVillain=4;G.invincible=Math.max(G.invincible,3);
+  icons=["⚡","🌈","❄️","✨"]; /* ⚡ poder desbloqueável dos 3 acertos seguidos */
+  G.streak=0;
+ }
+ if(G.idx===11&&G.correct>=5&&!G.superUsed){
+  /* 💥 superpoder do conhecimento: na batalha final, com 5 acertos,
+     ele acerta o NEONEMESIS com força total (não é só enfeite) */
+  G.superUsed=true;icons.push("💥");
+  if(G.villainAlive)G.villainHP=Math.max(0,G.villainHP-2);
+  burst(G.villainX,GROUND-villainLift()-80,"#ffc21c",60);
+  burst(G.px,G.py+40,"#ffd166",30);
+ }
+ if(G.villainAlive&&G.villainHP<=0){
+  G.villainAlive=false;G.score+=100;
+  burst(G.villainX,GROUND-villainLift()-60,"#ffc21c",42);
+  icons.push("🏆");floater(G.villainX,GROUND-villainLift()-(G.p.boss?160:108)-20,"+100","#ffd166");
+ }
+ if(G.correct%3===0&&G.hearts<3){G.hearts++;icons.push("❤️");}
+ powerIcons(icons);updateHUD();
+}
+$("quizContinue").onclick=function(){
+ /* um respiro para ela ver se acertou ou errou antes de um toque
+    repetido fechar a pergunta sem ela perceber o resultado */
+ if(currentQ&&currentQ.answeredAt&&Date.now()-currentQ.answeredAt<500)return;
+ $("quizModal").classList.remove("on");
+ if(G.qDone>=7&&G.correct<5){pendingToast=null;finishPhase(false);return;}
+ G.invincible=Math.max(G.invincible,1);
+ G.paused=false;lastT=performance.now();
+ if(pendingToast){var m=pendingToast;pendingToast=null;toast(m);}
+};
+
+/* ============ FIM DE FASE ============ */
+function finishPhase(won){
+ if(G.over)return;G.over=true;hideToast();cancelAnimationFrame(raf);
+ keys.left=keys.right=false;pad.left=pad.right=false;
+ $("quizModal").classList.remove("on");
+ store.totalO2=(store.totalO2||0)+G.o2;
+ var stars=won?(G.correct>=7?3:G.correct===6?2:1):0;
+ if(won&&stars>(store.stars[G.idx]||0))store.stars[G.idx]=stars;
+ save();
+ var pct=Math.round(G.correct/7*100);
+ if(won&&G.idx===11){
+  sfx("win");
+  $("finalStats").textContent="⭐ "+totalStars()+" de 36 estrelas • 🫁 "+store.totalO2+" moléculas de O₂ • ✔ "+G.correct+"/7 na batalha final ("+pct+"%)";
+  show("finalScreen");return;
+ }
+ if(won)sfx("win");
+ $("resultStars").textContent=won?("⭐".repeat(stars)+"☆".repeat(3-stars)):"💗";
+ $("resultTitle").textContent=won?("Fase "+(G.idx+1)+" vencida! "+G.p.icon):"Quase lá, heroína! 💗";
+ $("resultNums").innerHTML=(G.qDone>=7
+   ?"✔ "+G.correct+" de 7 acertos ("+pct+"%)"
+   :"✔ "+G.correct+(G.correct===1?" acerto":" acertos")+" em "+G.qDone+" de 7 perguntas")
+  +"<br>🫁 "+G.o2+" moléculas de O₂ • 🏆 "+G.score+" pontos"
+  +(won?"":"<br>Você precisa de 5 acertos para abrir o portal. Revise os erros e tente de novo!");
+ var rv=$("resultReview");rv.innerHTML="";
+ if(G.wrong.length){
+  var h=document.createElement("div");h.innerHTML="<b style='color:#8a1450;font-size:1.2rem'>📝 Revisão dos erros</b>";rv.appendChild(h);
+  G.wrong.forEach(function(e){
+   var d=document.createElement("div");d.className="review-item";
+   d.innerHTML="<b>"+esc(e.q)+"</b><br>✅ "+esc(e.right);rv.appendChild(d);
+  });
+ }
+ $("resultNextBtn").style.display=won&&G.idx<11?"block":"none";
+ $("resultModal").classList.add("on");
+ $("resultScroll").scrollTop=0;
+}
+$("resultMapBtn").onclick=function(){$("resultModal").classList.remove("on");show("mapScreen");};
+$("resultRetryBtn").onclick=function(){$("resultModal").classList.remove("on");startPhase(G.idx);};
+$("resultNextBtn").onclick=function(){$("resultModal").classList.remove("on");startPhase(Math.min(11,G.idx+1));};
+
+/* ============ CONTROLES: toque, teclado, controle Bluetooth ============ */
+function bindBtn(id,on,off){
+ var el=$(id);
+ el.addEventListener("pointerdown",function(e){e.preventDefault();el.classList.add("pressed");on();});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+  el.addEventListener(ev,function(){el.classList.remove("pressed");if(off)off();});
+ });
+ el.addEventListener("contextmenu",function(e){e.preventDefault();});
+}
+bindBtn("btnLeft",function(){keys.left=true;},function(){keys.left=false;});
+bindBtn("btnRight",function(){keys.right=true;},function(){keys.right=false;});
+bindBtn("btnJump",function(){jump();});
+document.addEventListener("keydown",function(e){
+ /* teclado só comanda dentro da fase e sem pergunta aberta — fora dela,
+    setas e espaço continuam rolando a biblioteca e apertando botões */
+ if(!$("gameScreen").classList.contains("on")||$("quizModal").classList.contains("on")||$("resultModal").classList.contains("on"))return;
+ if(e.key==="ArrowLeft")keys.left=true;
+ if(e.key==="ArrowRight")keys.right=true;
+ if(e.key==="ArrowUp"||e.key===" "){e.preventDefault();if(!e.repeat)jump();}
+});
+document.addEventListener("keyup",function(e){
+ if(e.key==="ArrowLeft")keys.left=false;
+ if(e.key==="ArrowRight")keys.right=false;
+});
+var padJump=false;
+function pollGamepad(){
+ /* controle Bluetooth em canal próprio (pad), sem cancelar o teclado
+    nem os botões da tela quando está conectado mas parado */
+ try{
+  var pads=navigator.getGamepads?navigator.getGamepads():[],found=false;
+  for(var i=0;i<pads.length;i++){
+   var gp=pads[i];if(!gp)continue;found=true;
+   var ax=gp.axes[0]||0;
+   pad.left=ax<-.4||!!(gp.buttons[14]&&gp.buttons[14].pressed);
+   pad.right=ax>.4||!!(gp.buttons[15]&&gp.buttons[15].pressed);
+   var j=gp.buttons[0]&&gp.buttons[0].pressed;
+   if(j&&!padJump)jump();padJump=!!j;
+  }
+  if(!found){pad.left=pad.right=false;padJump=false;}
+ }catch(e){}
+}
+/* girar o celular ou mudar o tamanho da janela no meio da fase: remonta o
+   cenário na nova altura mantendo cristais, O₂ e formas do vilão como estavam */
+var resizeTimer=null;
+if(window.addEventListener)window.addEventListener("resize",function(){
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(function(){
+  if(!G||G.over||!$("gameScreen").classList.contains("on"))return;
+  var oldGround=GROUND;fitCanvas();
+  if(GROUND===oldGround)return;
+  var done=G.lvl.crystals.map(function(c){return c.done;});
+  var got=G.lvl.o2.map(function(o){return o.got;});
+  var alive=G.lvl.minions.map(function(m){return m.alive;});
+  G.lvl=buildLevel(G.idx);
+  G.lvl.crystals.forEach(function(c,i){c.done=done[i];});
+  G.lvl.o2.forEach(function(o,i){o.got=got[i];});
+  G.lvl.minions.forEach(function(m,i){m.alive=alive[i];});
+  G.py+=GROUND-oldGround;
+  if(G.py>GROUND-96)G.py=GROUND-96;
+ },160);
+});
+renderHome();
+</script>
+</body>
+</html>
