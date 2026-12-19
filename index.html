@@ -52,8 +52,22 @@ body:has(#homeScreen.on){overflow:hidden}
 .neo-actions .btn:hover{background:linear-gradient(160deg,#ff6fae,#e91e7f)}
 .neo-actions #playBtn{grid-column:1/-1;min-height:clamp(56px,calc(var(--uh)*.092),76px);font-size:clamp(1.25rem,min(6.4vw,calc(var(--uh)*.0355)),1.65rem);background:#fff;color:#0a5a6e;box-shadow:0 10px 24px rgba(4,40,60,.3)}
 .neo-actions #playBtn:hover{background:#eaf8fb}
-/* Linha de progresso removida da Home: fora do layout, sem deixar vão */
-.neo-stats{display:none}
+/* Frase de progresso removida da Home, mas o espaço dela fica:
+   respiro vazio embaixo dos botões, na altura das ~2 linhas que
+   a frase ocupava. Sem texto nenhum; encolhe só se a tela for
+   baixa demais, para nunca empurrar os botões para fora. */
+.neo-stats{height:clamp(40px,calc(var(--uh)*.064),54px);min-height:26px;margin:0;flex:0 1 auto}
+@media(max-width:640px){
+ /* No celular, o respiro de baixo sai dos respiros entre os
+    blocos (um pouquinho de cada), nunca das letras: assim o
+    espaço vazio aparece inteiro e nada sai da caixa. */
+ .neo-card{gap:6px;padding-top:12px;padding-bottom:10px}
+ .neo-girl{width:clamp(54px,min(16.5vw,calc(var(--uh)*.088)),82px);height:clamp(68px,min(21vw,calc(var(--uh)*.118)),106px)}
+ .neo-story{line-height:1.4}
+ .neo-actions{gap:8px}
+ .neo-actions .btn{min-height:clamp(50px,calc(var(--uh)*.078),64px)}
+ .neo-actions #playBtn{min-height:clamp(54px,calc(var(--uh)*.086),72px)}
+}
 @media(min-width:641px){
  .neo-card{padding:clamp(20px,3.4dvh,32px) 42px clamp(16px,2.8dvh,26px);gap:clamp(10px,1.8dvh,16px)}
  .neo-kicker{font-size:clamp(.95rem,2dvh,1.12rem)}
@@ -868,7 +882,8 @@ function renderHome(){
  var hasProgress=totalStars()>0||(store.totalO2||0)>0||(store.errors&&store.errors.length>0);
  $("playBtn").textContent=hasProgress?"Continuar de onde parei":"Jogar";
  $("playBtn").onclick=function(){startPhase(next);};
- $("homeStats").textContent="Fase "+(next+1)+"/12 — "+PHASES[next].n+" • ⭐ "+totalStars()+" de 36 • 🫁 O₂ "+(store.totalO2||0);
+ /* Sem frase de progresso embaixo dos botões: o elemento fica
+    vazio, só segurando o respiro (ver .neo-stats no CSS). */
 }
 function renderMap(){
  var g=$("mapGrid");g.innerHTML="";
