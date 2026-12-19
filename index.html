@@ -133,15 +133,19 @@ h2.screen-title{color:#fff;font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .5em
 .lib-refs li b{color:#fff}
 .lib-note{margin:16px 0 0;font-size:1.05rem;font-weight:700;line-height:1.55;color:#e9c9dc}
 #gameScreen{padding:0}
-.game-shell{max-width:1120px;margin:0 auto;padding:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;height:100dvh}
-.hud{display:flex;flex-direction:column;gap:8px;color:#fff;font-weight:900}
-.hud-top{display:flex;align-items:center;gap:12px}
-.hud-back{flex:none;background:rgba(255,255,255,.18);color:#fff;border:3px solid rgba(255,255,255,.55);border-radius:999px;padding:11px 24px;font-weight:900;cursor:pointer;min-height:54px;font-family:inherit;font-size:1.2rem;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+/* respiro embaixo das setas/PULAR igual ao BioQuest: controles nunca
+   colados na borda inferior da tela */
+.game-shell{max-width:1120px;margin:0 auto;padding:8px 10px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;height:100dvh}
+/* Tela de jogo nas medidas do BioQuest: botão ‹ Mapa sozinho no topo,
+   título da fase em UMA linha logo abaixo, UMA fileira de 3 pílulas
+   (corações, O₂, Perguntas) e o cenário grande ocupando o meio. */
+.hud{display:flex;flex-direction:column;gap:10px;color:#fff;font-weight:900}
+.hud-back{align-self:flex-start;background:rgba(255,255,255,.18);color:#fff;border:3px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 22px;font-weight:900;cursor:pointer;min-height:48px;font-family:inherit;font-size:1.12rem;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .hud-back:active{background:var(--pink)}
-.hud .phase-name{font-size:clamp(1.15rem,4.6vw,1.55rem);line-height:1.15;flex:1;min-width:0}
-.hud-stats{display:flex;gap:8px;flex-wrap:wrap}
-.hud .stat{background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 17px;font-size:1.15rem;line-height:1.1;white-space:nowrap}
-.hud .stat.hearts{font-size:1.25rem;letter-spacing:.14em;padding-right:13px}
+.hud .phase-name{display:block;font-size:clamp(1.15rem,5.4vw,1.6rem);line-height:1.15;white-space:nowrap;overflow:hidden}
+.hud-stats{display:flex;gap:8px;flex-wrap:nowrap}
+.hud .stat{background:rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 16px;font-size:1.12rem;line-height:1.1;white-space:nowrap}
+.hud .stat.hearts{font-size:1.22rem;letter-spacing:.14em;padding-right:12px;color:#ff5c9e}
 .bossbar{display:none;flex-wrap:wrap;align-items:center;gap:4px 10px;color:#fff;font-weight:900;margin-top:6px}
 .bossbar.on{display:flex}
 .bossbar span{flex:1 1 100%;font-size:1.05rem;line-height:1.15}
@@ -150,7 +154,7 @@ h2.screen-title{color:#fff;font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .5em
 .canvas-box{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0}
 canvas#game{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:22px;background:#87ceeb;touch-action:none;box-shadow:0 18px 44px rgba(0,0,0,.4)}
 .touch{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.touch .arrows{display:flex;gap:14px}
+.touch .arrows{display:flex;gap:22px}
 .tbtn{width:86px;height:86px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-size:2rem;font-weight:900;cursor:pointer;touch-action:none;font-family:inherit}
 .tbtn:active,.tbtn.pressed{background:var(--pink)}
 .tbtn.jump{width:172px;height:88px;border-radius:999px;background:var(--pink);font-size:1.35rem;letter-spacing:.04em;box-shadow:0 10px 24px rgba(233,30,127,.45)}
@@ -201,10 +205,14 @@ canvas#game{max-width:100%;max-height:100%;width:auto;height:auto;display:block;
 .final-hero{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
 .final-hero svg{display:block;height:min(40vw,158px);width:auto}
 @media(max-width:640px){
- .tbtn{width:78px;height:78px}.tbtn.jump{width:min(42vw,172px);height:82px}
+ .tbtn{width:74px;height:74px}.tbtn.jump{width:min(40vw,156px);height:76px;font-size:1.28rem}
+ /* respiro claro entre as setas (e delas para o PULAR, pelo
+    space-between), sem encolher os botões: ela apertava outras
+    coisas na hora de jogar quando as setas ficavam coladas */
+ .touch .arrows{gap:22px}
  .hero-actions .btn{padding:12px 10px;font-size:1.04rem;line-height:1.2}
  .hero-actions #playBtn{font-size:1.28rem}
- .hud{gap:7px}.hud .stat{padding:8px 13px;font-size:1.05rem}.hud .stat.hearts{font-size:1.15rem}.hud-back{padding:9px 19px;font-size:1.12rem;min-height:50px}
+ .hud{gap:9px}.hud .stat{padding:8px 13px;font-size:1.02rem}.hud .stat.hearts{font-size:1.14rem;padding-right:10px}.hud-back{padding:8px 20px;font-size:1.08rem;min-height:47px}
  .map-grid{grid-template-columns:1fr;gap:12px}
  .phase{padding:16px}.phase h3{font-size:1.35rem}.phase p{font-size:1.05rem}
 }
@@ -316,15 +324,12 @@ button{touch-action:manipulation}
 <!-- GAME -->
 <section class="screen" id="gameScreen"><div class="game-shell">
  <div class="hud">
-  <div class="hud-top">
-   <button class="hud-back" id="exitBtn" type="button" aria-label="Voltar ao mapa dos mundos">‹ Mapa</button>
-   <span class="phase-name" id="hudPhase"></span>
-  </div>
+  <button class="hud-back" id="exitBtn" type="button" aria-label="Voltar ao mapa dos mundos">‹ Mapa</button>
+  <span class="phase-name" id="hudPhase"></span>
   <div class="hud-stats">
-   <span class="stat hearts" id="hudHearts" aria-label="Corações">❤️❤️❤️</span>
-   <span class="stat" id="hudScore">🏆 0 pontos</span>
-   <span class="stat" id="hudO2">🫁 O₂ 0</span>
-   <span class="stat" id="hudQuiz">💎 Perguntas 0/7 • ✔ 0 acertos</span>
+   <span class="stat hearts" id="hudHearts" aria-label="Corações">♥♥♥</span>
+   <span class="stat" id="hudO2">O₂ 0</span>
+   <span class="stat" id="hudQuiz">Perguntas 0/7 · ✓ 0</span>
   </div>
  </div>
  <div class="bossbar" id="bossBar"><span id="bossName"></span><div class="track"><div class="fill" id="bossFill"></div></div></div>
@@ -334,7 +339,7 @@ button{touch-action:manipulation}
    <button class="tbtn" id="btnLeft" type="button" aria-label="Andar para a esquerda">◀</button>
    <button class="tbtn" id="btnRight" type="button" aria-label="Andar para a direita">▶</button>
   </div>
-  <button class="tbtn jump" id="btnJump" type="button" aria-label="Pular">PULAR ⬆</button>
+  <button class="tbtn jump" id="btnJump" type="button" aria-label="Pular">PULAR</button>
  </div>
 </div></section>
 
@@ -1174,7 +1179,8 @@ function startPhase(idx){
  show("gameScreen");
  /* nome da fase e barra do chefão ANTES de medir o canvas, para a área do
     jogo já nascer no tamanho final (sem encolher depois) */
- $("hudPhase").textContent=PHASES[idx].icon+" Fase "+(idx+1)+" — "+PHASES[idx].n;
+ $("hudPhase").textContent="Fase "+(idx+1)+" — "+PHASES[idx].n;
+ fitPhaseName();
  var bb=$("bossBar");
  if(PHASES[idx].boss){bb.classList.add("on");$("bossName").textContent=PHASES[idx].bossIcon+" "+PHASES[idx].boss;}
  else bb.classList.remove("on");
@@ -1190,12 +1196,20 @@ function startPhase(idx){
  toast(PHASES[idx].vicon+" "+PHASES[idx].efeitoTxt);
  cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(loop);
 }
+/* título da fase sempre em UMA linha, como no BioQuest: se o nome for
+   comprido, a fonte encolhe um pouco até caber — nunca quebra em duas */
+function fitPhaseName(){
+ var el=$("hudPhase");el.style.fontSize="";
+ var size=parseFloat(window.getComputedStyle(el).fontSize)||24;
+ while(el.scrollWidth>el.clientWidth&&size>14){size-=1;el.style.fontSize=size+"px";}
+}
 function updateHUD(){
  if(!G)return;
- $("hudHearts").textContent="❤️".repeat(Math.max(0,G.hearts))+"🖤".repeat(Math.max(0,3-G.hearts));
- $("hudScore").textContent="🏆 "+G.score+" pontos";
- $("hudO2").textContent="🫁 O₂ "+G.o2;
- $("hudQuiz").textContent="💎 Perguntas "+G.qDone+"/7 • ✔ "+G.correct+(G.correct===1?" acerto":" acertos");
+ /* uma fileira só, sem emojis, igual ao BioQuest; os pontos saem do HUD
+    e continuam aparecendo no resultado da fase */
+ $("hudHearts").textContent="♥".repeat(Math.max(0,G.hearts))+"♡".repeat(Math.max(0,3-G.hearts));
+ $("hudO2").textContent="O₂ "+G.o2;
+ $("hudQuiz").textContent="Perguntas "+G.qDone+"/7 · ✓ "+G.correct;
  if(G.p.boss)$("bossFill").style.width=Math.max(0,G.villainHP/G.villainMax*100)+"%";
 }
 $("exitBtn").onclick=function(){keys.left=keys.right=false;pad.left=pad.right=false;if(G)G.over=true;cancelAnimationFrame(raf);show("mapScreen");};
@@ -2523,6 +2537,7 @@ if(window.addEventListener)window.addEventListener("resize",function(){
  clearTimeout(resizeTimer);
  resizeTimer=setTimeout(function(){
   if(!G||G.over||!$("gameScreen").classList.contains("on"))return;
+  fitPhaseName();
   var oldGround=GROUND;fitCanvas();
   if(GROUND===oldGround)return;
   var done=G.lvl.crystals.map(function(c){return c.done;});
