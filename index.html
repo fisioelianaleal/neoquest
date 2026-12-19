@@ -95,6 +95,14 @@ h2.screen-title{color:#fff;font-size:clamp(1.7rem,5vw,2.4rem);margin:.2em 0 .5em
 .phase .bossbadge{background:var(--gold);color:#5a3a00;font-weight:900;display:inline-block;padding:5px 12px;border-radius:999px;margin:0 0 10px 6px}
 .phase .stars{font-size:1.3rem;letter-spacing:.15em;margin-bottom:10px}
 .phase .btn{width:100%;background:#fff;color:var(--plum);box-shadow:none}
+/* Fase bloqueada no mapa (igual ao BioQuest): a caixa continua colorida,
+   só fica mais apagada, com selo de bloqueada e botão sem jogar.
+   O bloqueio é aqui no mapa — o portal dentro da fase não ganha cadeado. */
+.map-hint{color:#ffe9f4;font-size:1.12rem;font-weight:800;text-align:center;margin:-4px 0 16px;line-height:1.4}
+.phase.locked{filter:saturate(.4) brightness(.8)}
+.phase .lockbadge{background:rgba(255,255,255,.92);color:var(--plum);font-weight:900;display:inline-block;padding:5px 12px;border-radius:999px;margin:0 0 10px 6px}
+.phase.locked .stars{opacity:.55}
+.phase.locked .btn{background:rgba(255,255,255,.3);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.65)}
 .panel{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .controls-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:1.08rem;font-weight:700;line-height:1.45;color:var(--plum)}
 .controls-list b{color:var(--pink-dark)}
@@ -267,6 +275,7 @@ button{touch-action:manipulation}
 <section class="screen" id="mapScreen"><div class="wrap">
  <div class="topbar"><button class="btn ghost small" data-home type="button">‹ Início</button></div>
  <h2 class="screen-title">🗺️ Mapa dos 12 mundos</h2>
+ <p class="map-hint">As fases abrem uma por uma: vença uma fase com <b>5 acertos</b> para abrir a próxima ⭐</p>
  <div class="map-grid" id="mapGrid"></div>
 </div></section>
 
@@ -308,6 +317,7 @@ button{touch-action:manipulation}
   <li>🕳️ <span>Cuidado com os <b>buracos no chão</b>: pule por cima deles. Se cair, perde um coração e volta para o último chão firme.</span></li>
   <li>❤️ <span>Você tem <b>3 corações</b>. Desvie dos vilões correndo para o outro lado — essa é a sua <b>💨 esquiva rápida</b>, com um impulso de velocidade. Errar uma pergunta não elimina: a certa fica verde, a sua fica vermelha e você continua.</span></li>
   <li>👑 <span>Chefões nas fases <b>5, 8, 11 e 12</b>: cada acerto tira energia deles. Na última, o <b>superpoder do conhecimento</b> decide a batalha.</span></li>
+  <li>🗺️ <span>As fases abrem <b>uma por uma</b>: só a fase 1 começa aberta. Vença uma fase com <b>5 acertos</b>, atravesse o portal de estrela ⭐ e a próxima fase abre no mapa.</span></li>
   <li>✨ <span><b>O conhecimento é sua maior arma.</b></span></li>
  </ul>
  <p style="margin:18px 0 0"><button class="btn ghost" id="resetProgressBtn" type="button" style="color:#8a1450;border-color:#e9a8c8">Apagar progresso salvo</button></p>
@@ -882,6 +892,17 @@ function show(id){
  if(id==="reviewScreen")renderReview();
 }
 function totalStars(){var t=0;for(var k in store.stars)t+=store.stars[k];return t;}
+/* Fases travadas igual ao BioQuest: só a fase 1 aberta no início e cada
+   fase abre ao concluir a anterior pelo portal (5 acertos viram estrela
+   salva em finishPhase). O progresso já salvo continua valendo: tudo até
+   a fase mais distante já vencida — e a seguinte — fica aberto, sem
+   buraco no meio do mapa. */
+function highestUnlocked(){
+ var h=0;
+ for(var i=0;i<12;i++){if(store.stars[i])h=Math.max(h,i+1);}
+ return Math.min(11,h);
+}
+function isUnlocked(i){return i<=highestUnlocked();}
 function renderHome(){
  var next=0;for(var i=0;i<12;i++){if(!store.stars[i]){next=i;break;}next=11;}
  var hasProgress=totalStars()>0||(store.totalO2||0)>0||(store.errors&&store.errors.length>0);
@@ -894,14 +915,21 @@ function renderMap(){
  var g=$("mapGrid");g.innerHTML="";
  PHASES.forEach(function(p,i){
   var st=store.stars[i]||0;
-  var d=document.createElement("div");d.className="phase";
+  var open=isUnlocked(i);
+  var d=document.createElement("div");d.className="phase"+(open?"":" locked");
   d.style.background="linear-gradient(150deg,"+p.ground+","+p.sky[0]+")";
   d.innerHTML='<div class="num">FASE '+(i+1)+' DE 12</div><h3>'+p.icon+' '+esc(p.n)+'</h3><p>'+esc(p.tema)+'</p>'
    +'<span class="villain">'+p.vicon+' '+esc(p.vilao)+'</span>'
    +(p.boss?'<span class="bossbadge">'+p.bossIcon+' CHEFÃO</span>':"")
+   +(open?"":'<span class="lockbadge">🔒 Bloqueada</span>')
    +'<div class="stars">'+"⭐".repeat(st)+"☆".repeat(3-st)+'</div>'
-   +'<button class="btn" type="button">▶ Jogar fase '+(i+1)+'</button>';
-  d.querySelector("button").onclick=function(){startPhase(i);};
+   +(open
+     ?'<button class="btn" type="button">▶ Jogar fase '+(i+1)+'</button>'
+     :'<button class="btn" type="button" aria-disabled="true">🔒 Vença a fase '+i+' para abrir</button>');
+  d.querySelector("button").onclick=function(){
+   if(open){startPhase(i);}
+   else toast("🔒 A fase "+(i+1)+" abre quando você vencer a fase "+i+" com 5 acertos ⭐");
+  };
   g.appendChild(d);
  });
 }
@@ -1174,6 +1202,13 @@ function buildLevel(idx){
  return {plats:plats,gaps:gaps,o2:o2,crystals:crystals,zones:zones,minions:minions,portalX:WORLD-240};
 }
 function startPhase(idx){
+ /* trava de verdade, não só no mapa: nenhum caminho (Continuar,
+    Próxima fase) entra numa fase ainda bloqueada */
+ if(!isUnlocked(idx)){
+  show("mapScreen");
+  toast("🔒 A fase "+(idx+1)+" abre quando você vencer a fase "+idx+" com 5 acertos ⭐");
+  return;
+ }
  keys.left=keys.right=false;pad.left=pad.right=false;
  $("quizModal").classList.remove("on");$("resultModal").classList.remove("on");
  show("gameScreen");
